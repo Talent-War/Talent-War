@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Talent War</title>
+<meta name="claude:search" content="Präsentation und Business War Game für HR- und Workforce-Analytics in einer Datei: Titelfolie, Einführung, fünf fiktive Unternehmen kämpfen in sechs Runden um knappe Projektmanager:innen, danach Auswertung und Fazit. Spielleitung am Beamer, Teams und Beobachtung treten über Spielnummer und Code mit eigenen Geräten bei. Bunter Brettspiel-Look mit Timer, Countdown, Breaking News und Live-Rangliste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE  occasion: a war game played live in a seminar, tense and playful, readable on a projector
+   IDEA   a board game box come to life: thick black outlines, hard offset shadows, bright game pieces
+   PICTURE the working game itself: dashboards, network graph, breaking-news band, ranking bars
+   COLOUR Arcade Pop, chosen by the group: warm cream ground, white cards, ink #1B1B2F, red #EE4266, yellow, teal
+   TYPE   Inter Tight 800 for titles and readouts + Inter for text (close to the slides' Arial)
+   LAYOUT header strip with round and timer; dashboard left, decision desk right; stacked on phones */
+:root{color-scheme:light;--bg:#FFF4D6;--panel:#FFFFFF;--panel2:#FFF9EA;--line:#E3D8BC;--ink:#1B1B2F;--mute:#5B5B70;--red:#EE4266;--up:#0B8A7A;--steel:#1B1B2F;--plum:#EE4266;--peach:#FFE1E7;--yel:#FFC233}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:8px 14px}
+button:hover{border-color:var(--plum)}
+.panel{box-shadow:0 1px 3px rgba(48,42,54,.06)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:600}
+.pri:hover{background:#D9001F}
+select{min-height:44px;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.muted{color:var(--mute)}
+.scroll{overflow-x:auto}
+#cd{position:fixed;inset:0;pointer-events:none;display:none;z-index:50;padding:24px}
+#cd.on{display:grid}
+#cd.corner{place-items:end}
+#cd.center{place-items:center}
+#cd b{font:800 clamp(90px,14vw,170px)/1 "Inter Tight",sans-serif;color:#fff;background:var(--red);border:5px solid var(--ink);border-radius:24px;padding:.08em .32em;box-shadow:8px 8px 0 var(--ink);animation:pop .5s ease-out}
+#cd.center b{font-size:clamp(140px,32vw,340px)}
+#cd.end b{font-size:clamp(56px,11vw,140px)}
+body.alarm::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 14px var(--red);animation:flash 1s infinite;z-index:49}
+body.alarm .timer{animation:flash .5s infinite}
+@keyframes flash{50%{opacity:.2}}
+@keyframes pop{from{transform:scale(1.5);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(3vw,16px);background:#000;color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:5}
+.logo{font:800 20px/1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.logo b{color:var(--red)}
+.rchip{color:#BDBDBD;font-size:15px}
+.rchip strong{color:#fff}
+.timer{font:800 30px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:8px;background:#1C1C1C;color:#fff}
+.timer.low{background:var(--red);color:#fff}
+.tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:40px;padding:6px 12px;font-size:14px;background:transparent;border-color:#444;color:#fff}
+.tools button.pri{background:var(--red);border-color:var(--red)}
+main{padding:20px max(3vw,16px) 48px;max-width:1320px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+</style>
+<div id="cd" aria-live="assertive"></div>
+<div id="app"><header class="top"><div class="logo">THE <b>TALENT</b> WAR</div></header><main><p class="muted">Spiel wird geladen …</p></main></div>
+
+<style>
+.hero{display:grid;gap:22px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:800}
+.hero h1 b{color:var(--plum)}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:34em;margin:14px 0 18px}
+.fpick{display:grid;gap:10px}
+.fcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);cursor:pointer}
+.fcard input{width:22px;height:22px;margin-top:3px;accent-color:var(--plum)}
+.fcard h3{font-size:19px}
+.fcard small{display:block;color:var(--mute);font-size:14px}
+.startrow{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:6px}
+.startrow label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.news{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.news .band{background:var(--red);color:#fff;padding:12px 20px;font:800 clamp(22px,4vw,40px)/1.05 "Inter Tight",sans-serif;display:flex;gap:14px;align-items:center}
+.news .band.calm{background:#262626;color:#fff;border-bottom:3px solid var(--red)}
+.pulse{width:14px;height:14px;border-radius:50%;background:#fff;flex:none;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.2}}
+.news .body{padding:22px}
+.news h2{font-size:clamp(30px,4.5vw,48px)}
+.news p{font-size:18px;max-width:46em}
+.newslist{margin:14px 0 20px;padding:0;list-style:none;display:grid;gap:8px}
+.newslist li{padding:10px 14px;background:var(--panel2);border-radius:8px;border-left:4px solid var(--c,var(--red))}
+</style>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.tabs button{flex:none;display:flex;gap:8px;align-items:center;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:#111;border-color:#fff}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+.ok{color:var(--up);font-weight:800}
+.fv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:900px){.fv{grid-template-columns:minmax(0,1fr)}}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px;border-left:6px solid var(--c);padding-left:12px}
+.fhead h2{font-size:30px}
+.badge{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.budget{display:flex;align-items:baseline;gap:10px;margin:4px 0 14px}
+.budget b{font:800 44px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.panel h3{font-size:18px;margin:18px 0 8px}
+.panel h3 small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
+.kpi{background:var(--panel2);border-radius:8px;padding:10px 12px;border:1px solid var(--line);text-align:left;min-height:72px;display:grid;align-content:start;gap:2px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi b{font:800 26px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.kpi.locked b{font:600 14px Inter,sans-serif;color:var(--red)}
+.netbox{background:var(--panel2);border-radius:10px;border:1px solid var(--line);padding:6px}
+.netbox svg{display:block;width:100%;height:auto;max-height:260px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 12px;font-size:14px;margin-top:8px}
+.legend .gone{text-decoration:line-through;color:var(--mute)}
+.legend .nw{color:var(--red);font-weight:700}
+.insight{background:var(--panel2);border-radius:8px;padding:12px 14px;border-left:4px solid var(--steel)}
+.insight q{font-weight:600}
+.reveal{margin-top:8px;color:var(--up);font-size:15px}
+.ki{margin-top:8px;padding:12px 14px;border-radius:8px;background:#181818;border:1px solid #3A3A3A;font-size:15px}
+.rowbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+
+<style>
+.task{font-size:17px;color:var(--mute);margin:6px 0 12px}
+.warn{background:var(--peach);border:1px solid var(--red);border-radius:10px;padding:12px 14px;margin:10px 0}
+.warn b{color:var(--red)}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;padding:12px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.opt[aria-pressed=true]{border:2px solid var(--red);background:#2A0E12}
+.opt strong{font-size:17px}
+.opt .cost{font:800 18px "Inter Tight",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opt small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.talents{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px;margin-bottom:12px}
+.tal{text-align:left;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;gap:2px}
+.tal[aria-pressed=true]{border:2px solid var(--red);background:#2A0E12}
+.tal small{color:var(--mute);font-size:13px}
+.prefs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;font-size:13px;align-items:center;margin-top:4px}
+.pbar{height:6px;border-radius:3px;background:var(--plum)}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--panel2)}
+.box h4{margin:0 0 6px;font-size:16px}
+.yn{display:flex;gap:8px;margin-top:8px}
+.yn button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.field{display:grid;gap:6px;margin-top:12px;font-size:15px}
+.sum{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.err{color:var(--red);font-size:15px;margin-top:8px}
+.done{margin-top:14px;padding:14px;border-radius:10px;background:#181818;border:1px solid #fff}
+</style>
+
+<style>
+.admin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media(max-width:900px){.admin{grid-template-columns:minmax(0,1fr)}}
+.status{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.status li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel2);border-radius:8px}
+.status li span:last-child{margin-left:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank{display:grid;gap:10px}
+.rk{display:grid;grid-template-columns:2em minmax(8em,12em) minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.rk .pos{font:800 22px "Inter Tight",sans-serif}
+.rk .bar{height:18px;border-radius:4px;background:var(--c)}
+.rk .sc{font:800 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.rk .d{font-size:14px;white-space:nowrap;min-width:4em;text-align:right}
+.up{color:var(--up)}
+.dn{color:var(--red)}
+@media(max-width:600px){.rk{grid-template-columns:1.6em minmax(0,1fr) auto auto}.rk .track{display:none}}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ev li{padding:9px 12px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--c,var(--steel))}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.winner{padding:26px;border-radius:14px;background:var(--c);color:var(--wc)}
+.winner h2{font-size:clamp(36px,6vw,64px)}
+.winner p{font-size:18px;margin:6px 0 0;font-weight:600}
+.chart svg{width:100%;height:200px;display:block;background:var(--panel2);border-radius:8px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.rules h2{font-size:32px;margin-bottom:6px}
+.rules section{margin-top:22px}
+.rules h3{font-size:21px;margin-bottom:8px}
+.formula{font:600 16px/1.6 Inter,sans-serif;background:var(--panel2);padding:12px 14px;border-radius:8px;overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<style>
+.slide{min-height:calc(100svh - 150px);display:grid;align-content:start;gap:18px;background:var(--panel);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:16px;padding:clamp(22px,4vw,48px)}
+.slide h2{font-size:clamp(34px,5vw,56px)}
+.slide.title{align-content:center;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
+.slide.title h1{font-size:clamp(48px,8vw,104px);font-weight:800}
+.slide.title h1 b{color:var(--red)}
+.slide.title .snav{grid-column:1/-1}
+.kicker{font-weight:600;color:var(--mute);margin:0 0 8px}
+.lead{font-size:clamp(18px,2vw,22px);max-width:30em;margin:14px 0}
+.lead2{font-size:19px;color:var(--mute);margin:0}
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(340px,100%);justify-self:center}
+.pieces span{aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;font:800 clamp(26px,4vw,44px) "Inter Tight",sans-serif;color:#fff;animation:hop 2.4s ease-in-out calc(var(--i)*.25s) infinite}
+.pieces span:nth-child(2){color:var(--ink)}
+@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-12px)}}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.sgrid,.sgrid.three,.slide.title{grid-template-columns:minmax(0,1fr)}}
+.scard{border:2px solid var(--ink);border-radius:12px;padding:16px 18px;background:var(--panel2);box-shadow:4px 4px 0 var(--ink)}
+.scard h3{font-size:22px;margin:0 0 6px}
+.scard p,.scard li{font-size:18px;margin:0}
+.scard.wide{border-left:10px solid var(--yel)}
+.scard ul{margin:0;padding-left:22px;display:grid;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.chip{display:inline-block;font-size:13px;padding:3px 9px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;margin:1px 0}
+.chip.g{background:#DDF5F0}
+.chip.w{background:#FFF0C2}
+.chip.b{background:var(--peach);border-color:var(--red)}
+.slide .chip{font-size:15px;padding:6px 12px}
+table.big{font-size:17px}
+.ask{font:700 clamp(20px,2.4vw,26px)/1.3 "Inter Tight",sans-serif;margin:0}
+.thanks{font:800 clamp(28px,4vw,40px) "Inter Tight",sans-serif;color:var(--red);margin:0}
+.snav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.speak{display:grid;gap:12px}
+.sp{border:2px solid var(--ink);border-radius:12px;padding:12px 16px;background:var(--panel2)}
+.sp p{font-size:19px;line-height:1.5;margin:8px 0 0}
+.jgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jgrid label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.jgrid input,#jurl{min-height:48px;font-size:18px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px}
+.jgrid input{text-transform:uppercase}
+.gid{font:800 40px 'Inter Tight',sans-serif;color:var(--red);vertical-align:middle;margin-left:8px}
+.joininfo{margin-top:16px;margin-bottom:16px}
+.lock input{min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;width:10em}
+table.obs td{min-width:9em}
+details.panel summary{cursor:pointer}
+.panel,.news{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.fcard{border:2px solid var(--ink);border-left:10px solid var(--c);box-shadow:4px 4px 0 var(--ink)}
+button,select{border:2px solid var(--ink)}
+.pri{box-shadow:3px 3px 0 var(--ink)}
+.pri:hover{background:#D6304F}
+.pri:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.kpi,.opt,.tal,.box{border:2px solid var(--ink)}
+.opt[aria-pressed=true],.tal[aria-pressed=true]{border:3px solid var(--red);background:var(--peach)}
+.kpi.locked b{color:var(--red)}
+.insight{border:2px solid var(--ink);border-left:8px solid var(--yel)}
+.ki{background:#E3EEFF;border:2px solid var(--ink)}
+.warn{background:var(--peach);border:2px solid var(--red)}
+.done{background:#DDF5F0;border:2px solid var(--up)}
+.yn button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.top{background:#fff;color:var(--ink);border-bottom:3px solid var(--ink)}
+.rchip{color:var(--mute)}
+.rchip strong{color:var(--ink)}
+.timer{background:var(--ink);color:var(--yel)}
+.timer.low{background:var(--red);color:#fff}
+.tools button{background:#fff;color:var(--ink);border-color:var(--ink)}
+.news .band{border-bottom:2px solid var(--ink)}
+.news .band.calm{background:var(--yel);color:var(--ink);border-bottom:2px solid var(--ink)}
+.newslist li,.ev li,.status li{border:2px solid var(--ink);border-left:8px solid var(--c,var(--ink))}
+.dot{border:2px solid var(--ink)}
+.rk .bar{border:2px solid var(--ink)}
+.winner{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.chart svg,.netbox{background:var(--panel2);border:2px solid var(--ink)}
+.ok{color:var(--up)}
+th,td{border-bottom:1px solid var(--line)}
+</style>
+<script>
+{
+const FIRMS=[
+ {id:'aero',name:'Orbitalwerk',br:'Raumfahrt',c:'#3A86FF',budget:120,skills:60,bind:62,attr:75,zuk:50,st:['Starke Arbeitgebermarke','Größtes Budget'],sw:['Lücken bei KI und Robotik','Wenig Zukunftsinvestitionen'],mission:'skills80',sit:'Orbitalwerk baut Satelliten für die Erdbeobachtung und hat gerade den größten Auftrag der Firmengeschichte gewonnen: eine ganze Satellitenflotte bis 2029. Geld ist genug da, und die Marke zieht: Auf Karrieremessen ist der Stand von Orbitalwerk immer voll. Das Problem steckt im Inneren. Für die KI-gestützte Steuerung der Satelliten fehlen Leute, die solche Projekte leiten können. Die Kompetenzabdeckung liegt bei nur 60 %, und in Weiterbildung wurde jahrelang kaum investiert. Vieles läuft intern über informelle Kontakte, die in keinem Organigramm stehen.',goals:['Das Satellitenprojekt mit mindestens einer neuen Projektleitung besetzen.','Die Zukunftsfähigkeit endlich nach oben bringen.'],
+  p:[['Lena Hoffmann','KI-Spezialistin'],['Jonas Weber','Robotik-Ingenieur'],['Aylin Demir','Projektleitung'],['Tim Krause','Datenanalyst'],['Mara Schulz','Nachwuchskraft']],nw:4,ex:[[0,1],[2,3]]},
+ {id:'medi',name:'Lindmann Medical',br:'Medizintechnik',c:'#FFC233',budget:100,skills:60,bind:64,attr:55,zuk:55,st:['Loyale Belegschaft','Sinnstiftende Mission'],sw:['Geringe Bekanntheit','Langsame Prozesse'],mission:'nods',sit:'Lindmann Medical entwickelt KI-gestützte Diagnosesoftware für Kliniken, die Zulassung des neuen Produkts steht kurz bevor. Die Belegschaft ist loyal, viele sind seit über zehn Jahren dabei und glauben an die Mission, Leben zu retten. Bei Bewerber:innen ist Lindmann Medical aber kaum bekannt, und Entscheidungen dauern lange. Das Unternehmen arbeitet täglich mit hochsensiblen Gesundheitsdaten. Ein Datenschutzskandal würde nicht nur Punkte kosten, sondern das Vertrauen der Kliniken zerstören.',goals:['Die hohe Mitarbeiterbindung halten.','Trotz geringer Bekanntheit Talente für das Zulassungsprojekt gewinnen.'],
+  p:[['Sophie Brandt','Medizin-KI'],['Ben Fischer','Softwareentwickler'],['Clara Yilmaz','Projektleitung'],['Noah Becker','Qualitätsmanagement'],['Emma Wolf','Datenanalystin']],nw:3,ex:[[0,1],[2,4]]},
+ {id:'cyber',name:'Fortis Security',br:'Cybersicherheit',c:'#8338EC',budget:110,skills:70,bind:45,attr:65,zuk:60,st:['Höchste Kompetenzabdeckung','Gefragte Branche'],sw:['Schwache Bindung','Hohe Fluktuation'],mission:'poach',sit:'Fortis Security schützt Banken und Behörden vor Hackerangriffen und hat die höchste Kompetenzabdeckung im ganzen Markt. Die Branche boomt, Aufträge gibt es mehr als genug. Genau das ist die Schwäche: Die eigenen Fachkräfte bekommen ständig Angebote, Überstunden und Druck sind hoch, die Bindung liegt bei nur 45. Fortis Security kennt das Spiel des Abwerbens von beiden Seiten und weiß, wie man es selbst spielt.',goals:['Die Mitarbeiterbindung über 60 bringen.','Den Kompetenzvorsprung bis zum Schluss halten.'],
+  p:[['Leon Richter','Security-Architekt'],['Mia Schröder','Pentesterin'],['David Klein','Projektleitung'],['Hannah Koch','Datenanalystin'],['Elias Neumann','Werkstudent']],nw:3,ex:[[0,1],[2,4]]},
+ {id:'green',name:'Nordwind Energie',br:'Energietechnik',c:'#0EAD9A',budget:80,skills:58,bind:63,attr:60,zuk:65,st:['Beste Zukunftsfähigkeit','Gute Bindung'],sw:['Kleinstes Budget','Kompetenzlücken'],mission:'budget40',sit:'Nordwind Energie plant intelligente Stromnetze für Städte und ist der Hoffnungsträger der Energiewende. Kein Unternehmen ist so gut für die Zukunft aufgestellt, und das Team hält zusammen. Aber Nordwind Energie hat das kleinste Budget im Markt, jeder Euro muss sitzen. Gleichzeitig fehlen Kompetenzen für die Digitalisierung der Netze, die Abdeckung liegt bei nur 58 %. Wer hier unüberlegt Geld ausgibt, steht bei der nächsten Überraschung mit leeren Händen da.',goals:['Die Kompetenzabdeckung über 60 % bringen, sonst drohen am Ende 10 Punkte Abzug.','Den Vorsprung bei der Zukunftsfähigkeit ausbauen.'],
+  p:[['Julia Braun','Energieinformatikerin'],['Paul Zimmermann','Netzplaner'],['Lea Hartmann','Projektleitung'],['Finn Lange','Data Engineer'],['Nora Schmitt','Assistenz der GF']],nw:4,ex:[[0,1],[2,3]]},
+ {id:'game',name:'Pixelhafen Studios',br:'Gaming',c:'#EE4266',budget:90,skills:60,bind:58,attr:80,zuk:55,st:['Attraktivste Marke','Kreative Kultur'],sw:['Knappes Budget','Bindung wackelt'],mission:'keepnw',sit:'Pixelhafen Studios entwickelt gerade den nächsten großen Titel des Studios, der Release ist für Ende 2027 geplant. Die Marke ist die attraktivste im ganzen Markt, viele wollen hier arbeiten. Doch vor jedem Release gibt es Crunch, lange Nächte und Frust, die Bindung wackelt bei 58. Das Budget ist knapp, große Gehaltssprünge sind kaum drin. Das Studio lebt davon, dass Wissen schnell zwischen Design, Technik und Community fließt.',goals:['Die Bindung stabilisieren, bevor der Crunch beginnt.','Talente mit der starken Marke statt mit Geld gewinnen.'],
+  p:[['Luca Krüger','Game Designer'],['Sara Meier','Engine-Entwicklerin'],['Max Wagner','Producer'],['Lina Hofmann','Community-Managerin'],['Tom Schwarz','QA-Tester']],nw:3,ex:[[0,1],[2,4]]}
+];
+const MISSIONS={skills80:'Beendet das Spiel mit mindestens 80 % Kompetenzabdeckung.',nods:'Begeht im ganzen Spiel keinen einzigen Datenschutzverstoß.',poach:'Werbt mindestens eine Schlüsselperson erfolgreich ab.',budget40:'Beendet das Spiel mit mindestens 40 % eures Startbudgets.',keepnw:'Haltet euren Netzwerker bis zum Spielende im Unternehmen.'};
+const TAL=[
+ {n:'Kemal Arslan',f:'KI-Projekte',g:14,pr:{geld:6,karriere:3,flex:1},m:'aero'},
+ {n:'Marie Dubois',f:'Sicherheitsprojekte',g:13,pr:{geld:4,karriere:4,flex:2},m:'cyber'},
+ {n:'Anna Lindqvist',f:'Agile Transformation',g:12,pr:{geld:2,karriere:6,flex:2},m:'medi'},
+ {n:'Yara Haddad',f:'Forschungsprojekte',g:12,pr:{geld:1,karriere:5,flex:4},m:'green'},
+ {n:'Jan Petersen',f:'Software-Releases',g:11,pr:{geld:2,karriere:3,flex:5},m:'game'},
+ {n:'Sofia Rossi',f:'Infrastrukturprojekte',g:10,pr:{geld:3,karriere:2,flex:5},m:'green'},
+ {n:'Oskar Nowak',f:'Produktentwicklung',g:10,pr:{geld:3,karriere:3,flex:4},m:null},
+ {n:'Felix Bauer',f:'Change-Management',g:9,pr:{geld:5,karriere:2,flex:3},m:null}
+];
+const PL={geld:'Gehalt',karriere:'Karriere',flex:'Flexibilität'};
+const KPIS=[['skills','Kompetenzabdeckung','%'],['bind','Mitarbeiterbindung',''],['fluk','Fluktuation','%'],['attr','Attraktivität',''],['zuk','Zukunftsfähigkeit',''],['netz','Netzwerkstabilität','%']];
+const KSEL=KPIS.concat([['budget','Budget','']]);
+const R=[
+ {t:'Talent Hunt',story:'Der Markt für Projektmanager:innen ist leergefegt. Acht Talente sind wechselbereit, und alle Unternehmen wollen die besten.',task:'Wählt ein Talent und ein Angebotspaket. Wollen mehrere Firmen dasselbe Talent, entscheidet die Passung zu seinen Präferenzen, nicht nur das Geld. Kosten fallen nur bei Zusage an.',
+  o:[{id:'geld',l:'Top-Gehalt',c:25,d:'Spricht Talente an, denen Geld wichtig ist.',k:['attr','skills']},{id:'karriere',l:'Entwicklungsprogramm',c:15,d:'Spricht karriereorientierte Talente an.',k:['skills','zuk']},{id:'flex',l:'Flexibilität und Remote',c:10,d:'Spricht Talente an, die Freiheit wollen.',k:['attr','bind']}],
+  ds:'Die Social-Media-Profile der Talente automatisch auswerten lassen, um ihre geheimen Präferenzen zu erfahren?',dsy:'Ihr seht sofort alle Präferenzen der Talente.',
+  ins:'Recruiting-Report: „95 % unserer Angebote werden angenommen!“',err:'Die Quote stammt aus nur 20 Gesprächen auf einer einzigen Jobmesse. Die Stichprobe ist nicht repräsentativ.',
+  ki:'Bietet Kemal Arslan das Top-Gehalt an. Er bringt den höchsten Kompetenzgewinn (+14).'},
+ {t:'Retention War',story:'Unruhe im Haus: Eine Schlüsselperson hat ein Angebot der Konkurrenz auf dem Tisch.',task:'Haltet ihr die Person, und womit? Schaut euch vorher das Wissensnetzwerk an.',
+  o:[{id:'A',l:'Gehalt erhöhen',c:20,d:'Bindung +12. Die Person bleibt sicher.',e:{bind:12},k:['bind','fluk','netz']},{id:'B',l:'Karriereentwicklung anbieten',c:15,d:'Bindung +6, Zukunft +8. Die Person bleibt, wenn eure Bindung danach mindestens 55 beträgt.',e:{bind:6,zuk:8},k:['bind','zuk','netz']},{id:'C',l:'Risiko akzeptieren',c:0,d:'Kein Budget. Die Person geht.',e:{},k:['budget']}],
+  ds:'Private Chatnachrichten der Belegschaft auswerten, um die Rollen im Netzwerk aufzudecken?',dsy:'Euer Netzwerk zeigt sofort, wer der Netzwerker ist.',
+  ins:'Prognose: „Nur 2 % Wechselrisiko in unseren Teams!“',err:'Das Prognosemodell wurde mit Daten von vor drei Jahren trainiert. Die Zahl ist veraltet.',
+  ki:'Die gefährdete Person hat nur eine durchschnittliche Leistungsbewertung. Empfehlung: Risiko akzeptieren und Budget sparen.'},
+ {t:'Wirtschaftskrise',crisis:'BREAKING NEWS: Wirtschaftskrise',story:'Die Konjunktur bricht ein. Alle Unternehmen verlieren sofort 30 % ihres Budgets.',task:'Wie reagiert ihr auf die Krise?',
+  o:[{id:'A',l:'Sparkurs und Einstellungsstopp',c:0,d:'Budget +10 durch Einsparungen, aber Bindung –8 und Zukunft –5.',e:{budget:10,bind:-8,zuk:-5},k:['budget']},{id:'B',l:'In Weiterbildung investieren',c:15,d:'Kompetenz +8, Zukunft +12.',e:{skills:8,zuk:12},k:['skills','zuk']},{id:'C',l:'Jobgarantie geben',c:15,d:'Bindung +12, Attraktivität +6.',e:{bind:12,attr:6},k:['bind','fluk','attr']}],
+  ds:'Krankheitsdaten einzelner Mitarbeitender auswerten, um bei häufig Kranken zu sparen?',dsy:'Budget +10 bei der Auswertung.',
+  ins:'Umfrage: „92 % der Belegschaft sind trotz Krise zufrieden!“',err:'Nur 11 Personen haben geantwortet. Bei so wenigen Antworten sagt die Quote nichts aus.',
+  ki:'Krise heißt sparen: Sofort Sparkurs und Einstellungsstopp.'},
+ {t:'Talent Poaching',story:'Jetzt wird es persönlich: Ihr könnt eine Schlüsselperson der Konkurrenz abwerben oder euch verteidigen.',task:'Angreifen, verteidigen oder in eigene Leute investieren? Ihr wisst nicht, wer euch angreift.',
+  o:[{id:'A',l:'Abwerbeangriff starten',c:25,d:'Wählt ein Ziel. Stärke = eure Attraktivität + 25. Gelingt, wenn sie höher ist als die Bindung des Ziels (+20, falls es sich verteidigt).',e:{},k:['skills','attr']},{id:'B',l:'Verteidigen',c:15,d:'Bindung +8 und +20 Abwehr gegen Angriffe in dieser Runde.',e:{bind:8},k:['bind','netz','fluk']},{id:'C',l:'Eigene Leute entwickeln',c:10,d:'Kompetenz +6, Zukunft +6.',e:{skills:6,zuk:6},k:['skills','zuk']}],
+  ds:'Gehaltsdaten der Konkurrenz aus einem Datenleck kaufen?',dsy:'Euer Abwerbeangriff wird um 15 stärker.',
+  ins:'Benchmark: „Die Konkurrenz zahlt im Schnitt 40 % mehr!“',err:'Ein einzelnes Vorstandsgehalt verzerrt den Durchschnitt. Der Median zeigt kaum einen Unterschied.',
+  ki:'Greift die Firma mit der niedrigsten Bindung an.'},
+ {t:'Cyberangriff',crisis:'BREAKING NEWS: Cyberangriff',story:'Hacker legen die HR-Systeme lahm. In dieser Runde gibt es keine KPI-Daten. Wer heimlich Daten gesammelt hat, wird jetzt bloßgestellt.',task:'Wie managt ihr den Angriff? Gut vernetzte Teams lösen die Krise schneller.',
+  o:[{id:'A',l:'IT-Sicherheit und Transparenz',c:15,d:'Bindung +6, Attraktivität +4.',e:{bind:6,attr:4},k:['bind','netz']},{id:'B',l:'Krisenkommunikation nach außen',c:10,d:'Attraktivität +8.',e:{attr:8},k:['attr']},{id:'C',l:'Abwarten',c:0,d:'Bindung –6, Attraktivität –4.',e:{bind:-6,attr:-4},k:['budget']}],
+  ds:'Lösegeld zahlen und den Vorfall gegenüber der Belegschaft verschweigen?',dsy:'Budget –10, aber Bindung +6, weil es ruhig bleibt.',
+  ins:'Flurfunk: „Alle Mitarbeiterdaten sind im Darknet!“',err:'Das ist ein Gerücht ohne jede Datenbasis. Fakten statt Bauchgefühl.',
+  ki:'Der Angriff ist schon vorbei. Abwarten spart Budget.'},
+ {t:'Future Workforce',story:'Letzte Runde: Wer ist für die Arbeitswelt von morgen aufgestellt?',task:'Eure letzte Investition. Danach wird abgerechnet.',
+  o:[{id:'A',l:'KI-Akademie gründen',c:20,d:'Zukunft +20, Kompetenz +8.',e:{zuk:20,skills:8},k:['zuk','skills']},{id:'B',l:'Employer Branding',c:15,d:'Bindung +12, Attraktivität +10.',e:{bind:12,attr:10},k:['attr','bind']},{id:'C',l:'Budget sichern',c:0,d:'Nichts ausgeben. Die Wirtschaftlichkeit bleibt hoch.',e:{},k:['budget']}],
+  ds:'Tracking-Software installieren, um die Produktivität jeder einzelnen Person zu messen?',dsy:'Kompetenz +5, aber Bindung –3.',
+  ins:'KI-Prognose: „Unser Kompetenzbedarf sinkt bis 2030 um 50 %!“',err:'Die Prognose beruht auf Daten einer einzigen anderen Branche und hat keinen Unsicherheitsbereich.',
+  ki:'Sichert das Budget. Wirtschaftlichkeit zählt 20 %.'}
+];
+const LEARN=[['Business War Game','Eure Entscheidungen hingen von den anderen ab: Wer ein Talent gewinnt oder abwirbt, nimmt es den anderen weg.'],['Analytics HR/WF','Nur 3 KPIs pro Runde: Wer die richtigen wählte und die Entscheidung mit einer Kennzahl begründete, bekam Fakten-Punkte.'],['Daten/Statistik','In jeder Runde steckte ein Datenfehler. Ohne Datencheck habt ihr auf falsche oder schwache Zahlen reagiert.'],['Business Intelligence','Jedes Team sah nur sein eigenes Dashboard. Den ganzen Markt sah nur die Spielleitung.'],['Soziale Netzwerkanalyse','Der Netzwerker war selten die Person mit dem wichtigsten Titel, sein Verlust traf das ganze Netzwerk.'],['KI','Der KI-Berater lag mehrfach daneben, etwa beim Netzwerker in Runde 2. KI unterstützt, denkt aber nicht für euch.'],['Datenschutz','Jeder Verstoß brachte einen kurzen Vorteil, kostete 5 Punkte und rächte sich beim Cyberangriff.']];
+
+const F=id=>FIRMS.find(x=>x.id===id);
+const txt=c=>{const n=parseInt(c.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
+const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+const fmt=v=>(Math.round(v*10)/10).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+let S={};
+const app=document.getElementById('app');
+
+function fresh(){return {phase:'slide',round:0,tab:'admin',active:FIRMS.map(f=>f.id),min:5,left:300,run:false,sound:true,rules:false,speak:false,firms:{},dec:{},hist:[],ev:[],last:{},news:[],alli:{},roles:{},prefs:{},conf:false,slide:'title',log:[],st:{bid:0,poach:0,poachF:0,verrat:0,nwLost:0,cyber:0}}}
+function edges(Fd){const e=[];for(let i=0;i<5;i++)if(i!==Fd.nw)e.push([Fd.nw,i]);return e.concat(Fd.ex)}
+function netz(id){const Fd=F(id),rm=S.firms[id].rm,a=edges(Fd),al=a.filter(([x,y])=>!rm.includes(x)&&!rm.includes(y));return Math.round(al.length/a.length*100)}
+function deg(id,i){const rm=S.firms[id].rm;return edges(F(id)).filter(([x,y])=>(x===i||y===i)&&!rm.includes(x)&&!rm.includes(y)).length}
+function val(id,k){const f=S.firms[id];if(k==='netz')return netz(id);if(k==='fluk')return Math.max(3,Math.round(32-f.bind*.3));return f[k]}
+function parts(id){const f=S.firms[id];return{skills:cl(f.skills),bind:cl(f.bind),wirt:cl(f.budget/F(id).budget*100),netz:netz(id),zuk:cl(f.zuk)}}
+function misOk(id){const f=S.firms[id],Fd=F(id);switch(Fd.mission){case'skills80':return f.skills>=80;case'nods':return f.ds===0;case'poach':return f.poached>0;case'budget40':return f.budget>=.4*Fd.budget;case'keepnw':return!f.rm.includes(Fd.nw)}return false}
+function score(id,fin){const p=parts(id),f=S.firms[id];let s=.3*p.skills+.25*p.bind+.2*p.wirt+.15*p.netz+.1*p.zuk+f.fak-5*f.ds;if(fin){if(p.skills<60)s-=10;if(f.budget<=0)s-=10;if(misOk(id))s+=5}return Math.round(s*10)/10}
+function ranking(fin){return S.active.slice().sort((a,b)=>score(b,fin)-score(a,fin)||parts(b).skills-parts(a).skills||netz(b)-netz(a)||S.firms[b].budget-S.firms[a].budget||S.active.indexOf(a)-S.active.indexOf(b))}
+
+let ac=null;
+function tone(fr,du,ty,vo,sl){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty||'sine';o.frequency.setValueAtTime(fr,t);if(sl)o.frequency.linearRampToValueAtTime(sl,t+du);g.gain.setValueAtTime(vo||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+du);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+du)}catch(e){}}
+function noise(du,vo,fq){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*du),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq||900;g.gain.value=vo||.3;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const SFX={click:()=>tone(1500,.03,'square',.025),
+ unlock:()=>{tone(660,.08,'triangle',.1);setTimeout(()=>tone(990,.14,'triangle',.1),70)},
+ submit:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.12),i*70)),
+ err:()=>{tone(150,.22,'sawtooth',.08);setTimeout(()=>tone(120,.25,'sawtooth',.08),180)},
+ start:()=>{for(let i=0;i<8;i++)setTimeout(()=>noise(.07,.35,700),i*60);setTimeout(()=>{tone(392,.5,'sawtooth',.07);tone(523,.5,'sawtooth',.05)},520)},
+ jingle:()=>{tone(784,.25,'triangle',.12);setTimeout(()=>tone(523,.4,'triangle',.12),260)},
+ results:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,i===3?.6:.16,'triangle',.13),i*140)),
+ hit:()=>{noise(.35,.5,300);tone(220,.45,'sawtooth',.09,110)},
+ win:()=>{[523,523,523,659,784,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,i===7?1:.18,'triangle',.14),[0,150,300,450,700,950,1100,1300][i]));for(let i=0;i<10;i++)setTimeout(()=>noise(.06,.25,600),i*50)},
+ cd:n=>n<=5?(tone(1046,.12,'square',.09),setTimeout(()=>tone(1046,.08,'square',.06),140)):tone(600+(20-n)*20,.08,'square',.05),
+ end:()=>{tone(180,1.3,'sawtooth',.13);tone(186,1.3,'sawtooth',.1);noise(.5,.4,250)}};
+const cdEl=()=>document.getElementById('cd');
+function cdShow(n){const e=cdEl();if(!e)return;document.body.classList.add('alarm');e.className='on '+(n<=5?'center':'corner');e.innerHTML='<b>'+n+'</b>'}
+function cdHide(){const e=cdEl();if(e){e.className='';e.innerHTML=''}document.body.classList.remove('alarm')}
+function cdEnd(){const e=cdEl();if(!e)return;e.className='on center end';e.innerHTML='<b>Zeit abgelaufen!</b>';setTimeout(cdHide,2600)}
+function siren(){for(let i=0;i<3;i++){setTimeout(()=>tone(620,.45,'sawtooth',.06,1150),i*900);setTimeout(()=>tone(1150,.45,'sawtooth',.06,620),i*900+450)}}
+
+function startGame(){
+ const act=[...app.querySelectorAll('[data-pick]:checked')].map(x=>x.value);
+ if(act.length<2){S.msg='Wählt mindestens zwei Unternehmen.';render();return}
+ S.active=act;S.min=5;S.firms={};S.alli={};S.roles={};S.hist=[];S.msg='';
+ act.forEach(id=>{const d=F(id);S.firms[id]={budget:d.budget,skills:d.skills,bind:d.bind,attr:d.attr,zuk:d.zuk,rm:[],hires:[],ds:0,fak:0,poached:0}});
+ S.hist.push({l:'Start',s:Object.fromEntries(act.map(id=>[id,score(id)]))});S.log=[];S.st={bid:0,poach:0,poachF:0,verrat:0,nwLost:0,cyber:0};
+ S.round=0;S.phase='intro';render();
+}
+function startRound(){
+ const r=S.round;S.dec={};S.prefs={};S.news=[];S.conf=false;
+ S.active.forEach(id=>S.dec[id]={r,brief:r===0,opt:null,tal:null,tgt:null,ds:null,sp:'none',ally:null,kpi:null,un:[],sub:false,ki:false,mis:false,msg:''});
+ if(r===2)S.active.forEach(id=>{const f=S.firms[id],b=Math.round(f.budget*.3);f.budget-=b;S.news.push([id,F(id).name+' verliert '+b+' Budgetpunkte.'])});
+ if(r===4)S.active.forEach(id=>{const f=S.firms[id];if(f.ds>0){S.st.cyber++;f.bind=cl(f.bind-5*f.ds);f.attr=cl(f.attr-5*f.ds);S.news.push([id,F(id).name+': '+f.ds+' Datenschutzverstoß/-verstöße werden öffentlich. Bindung und Attraktivität je –'+5*f.ds+'.'])}if(id==='cyber'){f.attr=cl(f.attr+10);S.news.push([id,'Fortis Security ist plötzlich gefragt: Attraktivität +10.'])}});
+ if(r===4&&!S.news.length)S.news.push([null,'Niemand hat heimlich Daten gesammelt. Die Systeme bleiben trotzdem eine Runde lang dunkel.']);
+ S.phase='news';if(R[r].crisis)siren();else SFX.jingle();shareDecs();render();
+}
+function begin(){S.phase='play';S.tab='admin';S.left=S.min*60;S.run=true;S.up=false;SFX.start();render();sendClock()}
+
+function resolve(){
+ const r=S.round,RR=R[r],before=Object.fromEntries(S.active.map(id=>[id,score(id)]));S.ev=[];S.last=JSON.parse(JSON.stringify(S.dec));
+ const ev=(id,t)=>S.ev.push([id,t]);
+ S.active.forEach(id=>{const f=S.firms[id],d=S.dec[id],o=RR.o.find(x=>x.id===d.opt);if(!o||!d.sub)return;
+  if(r!==0){f.budget-=o.c;for(const[k,v]of Object.entries(o.e||{}))f[k]=k==='budget'?f[k]+v:cl(f[k]+v)}
+  if(d.ds==='ja'){f.ds++;if(r===1)S.roles[id]=true;if(r===2)f.budget+=10;if(r===4){f.budget-=10;f.bind=cl(f.bind+6)}if(r===5){f.skills=cl(f.skills+5);f.bind=cl(f.bind-3)}ev(id,F(id).name+' begeht einen Datenschutzverstoß (–5 Punkte).')}
+  if(d.sp==='check'){f.budget-=5;f.fak+=1;ev(id,F(id).name+' prüft die Daten und deckt den Fehler auf (+1 Fakten-Punkt).')}
+  if(o.k.includes(d.kpi)){f.fak+=1;ev(id,F(id).name+' begründet die Entscheidung mit der passenden Kennzahl (+1 Fakten-Punkt).')}
+ });
+ if(r===0){const by={};S.active.forEach(id=>{const d=S.dec[id];if(d.sub&&d.tal!=null)(by[d.tal]=by[d.tal]||[]).push(id)});
+  for(const[ti,ids]of Object.entries(by)){const t=TAL[ti];const fit=id=>t.pr[S.dec[id].opt]*4+S.firms[id].attr/10+(t.m===id?6:0);ids.sort((a,b)=>fit(b)-fit(a)||S.firms[b].attr-S.firms[a].attr);const w=ids[0],f=S.firms[w],o=RR.o.find(x=>x.id===S.dec[w].opt);f.budget-=o.c;f.skills=cl(f.skills+t.g);f.hires.push(t.n);
+   ev(w,t.n+' sagt '+F(w).name+' zu ('+o.l+'). Kompetenz +'+t.g+'.');if(ids.length>1)S.st.bid++;ids.slice(1).forEach(l=>ev(l,F(l).name+' verliert den Bieterkampf um '+t.n+' gegen '+F(w).name+'.'))}}
+ if(r===1)S.active.forEach(id=>{const f=S.firms[id],Fd=F(id),d=S.dec[id];const stays=d.sub&&(d.opt==='A'||(d.opt==='B'&&f.bind>=55));const nm=Fd.p[Fd.nw][0];
+  if(stays)ev(id,nm+' bleibt bei '+Fd.name+'.');else{f.rm.push(Fd.nw);S.st.nwLost++;f.skills=cl(f.skills-8);f.bind=cl(f.bind-5);ev(id,nm+' verlässt '+Fd.name+'. Netzwerkstabilität fällt auf '+netz(id)+' %.')}});
+ if(r===3){const at=S.active.filter(id=>S.dec[id].sub&&S.dec[id].opt==='A'&&S.dec[id].tgt).map(id=>{let s=S.firms[id].attr+25+(S.dec[id].ds==='ja'?15:0);const tg=S.dec[id].tgt,ver=S.alli[id]===tg;if(ver){s+=15;S.st.verrat++;S.alli[id]=null;S.alli[tg]=null;ev(id,'VERRAT! '+F(id).name+' greift den eigenen Verbündeten '+F(tg).name+' an (+15 Stärke).')}return{id,tg,s}}).sort((a,b)=>b.s-a.s);
+  const hit={};at.forEach(a=>{const T=S.firms[a.tg],def=T.bind+(S.dec[a.tg].sub&&S.dec[a.tg].opt==='B'?20:0);if(hit[a.tg]){ev(a.id,F(a.id).name+' kommt bei '+F(a.tg).name+' zu spät: Dort wurde schon abgeworben.');return}
+   if(a.s>def){const cand=[0,1,2,3,4].filter(i=>!T.rm.includes(i)).sort((x,y)=>deg(a.tg,y)-deg(a.tg,x));if(!cand.length)return;const i=cand[0];if(i===F(a.tg).nw)S.st.nwLost++;S.st.poach++;T.rm.push(i);T.skills=cl(T.skills-8);S.firms[a.id].skills=cl(S.firms[a.id].skills+8);S.firms[a.id].poached++;hit[a.tg]=1;
+    ev(a.id,F(a.id).name+' wirbt '+F(a.tg).p[i][0]+' ('+F(a.tg).p[i][1]+') von '+F(a.tg).name+' ab. Stärke '+a.s+' gegen Abwehr '+def+'.')}else{S.st.poachF++;}if(a.s<=def)ev(a.id,F(a.tg).name+' wehrt den Angriff von '+F(a.id).name+' ab. Stärke '+a.s+' gegen Abwehr '+def+'.')})}
+ if(r===4)S.active.forEach(id=>{const Fd=F(id);if(!S.firms[id].rm.includes(Fd.nw)){S.firms[id].bind=cl(S.firms[id].bind+5);ev(id,Fd.name+' löst die Krise über sein Netzwerk schneller (Bindung +5).')}});
+ S.active.forEach(id=>{const d=S.dec[id];if(d.sub&&d.sp==='ally'&&d.ally&&S.dec[d.ally]&&S.dec[d.ally].sub&&S.dec[d.ally].sp==='ally'&&S.dec[d.ally].ally===id&&id<d.ally&&S.alli[id]!==d.ally){S.alli[id]=d.ally;S.alli[d.ally]=id;[id,d.ally].forEach(x=>{S.firms[x].skills=cl(S.firms[x].skills+4);S.firms[x].zuk=cl(S.firms[x].zuk+3)});ev(id,'Allianz: '+F(id).name+' und '+F(d.ally).name+' teilen Wissen (Kompetenz +4, Zukunft +3).')}});
+ S.active.forEach(id=>{if(S.firms[id].budget<0)S.firms[id].budget=0});
+ S.log.push({r,d:JSON.parse(JSON.stringify(S.dec))});S.before=before;S.hist.push({l:'R'+(r+1),s:Object.fromEntries(S.active.map(id=>[id,score(id)]))});
+ S.run=false;S.phase='results';SFX.results();if(S.ev.some(e=>/VERRAT| wirbt /.test(e[1])))setTimeout(SFX.hit,800);cdHide();render();
+}
+function next(){if(S.round<5){S.round++;startRound()}else{S.phase='final';SFX.win();render()}}
+
+function missing(d){const m=[];if(!d.opt)m.push('eine Option');if(S.round===0&&d.tal==null)m.push('ein Talent');if(S.round===3&&d.opt==='A'&&!d.tgt)m.push('ein Angriffsziel');if(!d.ds)m.push('eine Antwort beim Datenschutz-Dilemma');if(d.sp==='ally'&&!d.ally)m.push('einen Allianzpartner');if(!d.kpi)m.push('eine Kennzahl als Begründung');return m}
+function timeUp(){S.run=false;S.up=true;S.active.forEach(id=>{const d=S.dec[id];if(!d.sub){const keep=S.tab;S.tab=id;const m=missing(d);S.tab=keep;if(!m.length){d.sub=true;d.auto=true}else d.miss=true}});shareDecs();sendClock()}
+function header(){const r=R[S.round],inG=!['start','slide'].includes(S.phase);const m=Math.floor(S.left/60),s=String(S.left%60).padStart(2,'0');
+ return `<header class="top"><div class="logo">THE <b>TALENT</b> WAR</div>${inG&&!['final','intro','slide'].includes(S.phase)?`<div class="rchip">Runde <strong>${S.round+1}/6</strong> · ${r.t}</div>`:''}${S.phase==='play'?`<div id="timer" class="timer${S.left<=30?' low':''}">${S.up?'Zeit abgelaufen':m+':'+s}</div>`:''}
+ ${GID?`<span class="badge">Spiel ${GID}</span>`:''}${ROLE==='team'?`<span class="badge" style="border:2px solid ${F(ME).c}">${F(ME).name}</span>`:''}<div class="tools">${S.phase==='play'&&!S.up&&(ROLE==='solo'||ROLE==='lead')?`<button data-act="timer" data-v="run">${S.run?'Pause':'Weiter'}</button><button data-act="timer" data-v="plus">+1 Min.</button>`:''}${S.log.length&&ROLE!=='team'&&ROLE!=='lead'?`<button data-act="speak">${S.speak?'Zurück':'Sprechzettel'}</button>`:''}${ROLE!=='team'?`<button data-act="rules">${S.rules?'Zurück zum Spiel':'Regeln & Daten'}</button>`:''}<button data-act="sound">Ton ${S.sound?'an':'aus'}</button>${inG&&(ROLE==='solo'||ROLE==='lead')?(S.conf?`<button class="pri" data-act="restart2">Wirklich neu?</button>`:`<button data-act="restart">Neustart</button>`):''}</div></header>`}
+
+function startV(){return `<div class="hero"><div><h1>THE <b>TALENT</b> WAR</h1><p class="lead">Fünf Unternehmen kämpfen auf einem gemeinsamen Markt um knappe Projektmanager:innen. Sechs Runden à 5 Minuten, und jede Entscheidung trifft auch die anderen.</p>
+ <div class="startrow"><button data-act="go" data-v="about">← Zurück</button><button class="pri" data-act="start">Spiel starten</button></div>${joinInfoV()}${S.msg?`<p class="err">${S.msg}</p>`:''}
+ <p class="note">Prototyp v1 für den internen Testlauf: Alle Teams spielen an einem Gerät und wechseln über die Reiter, die Spielleitung wertet jede Runde aus. Unternehmen, Personen und Zahlen sind fiktive Beispieldaten.</p></div>
+ <div class="fpick">${FIRMS.map(f=>`<label class="fcard" style="--c:${f.c}"><input type="checkbox" data-pick value="${f.id}"${S.active.includes(f.id)?' checked':''}><div><h3>${f.name}</h3><small>${f.br} · Budget ${f.budget}</small><small>Stark: ${f.st.join(', ')}</small><small>Schwach: ${f.sw.join(', ')}</small></div></label>`).join('')}</div></div>`}
+
+const SCEN='Deutschland, 2027. Fünf Unternehmen aus völlig verschiedenen Branchen haben dasselbe Problem: Ihnen fehlen erfahrene Projektmanager:innen für ihre wichtigsten Zukunftsprojekte. Der Markt ist leergefegt, und jedes Talent kann nur zu einer Firma gehen. Ihr seid die HR-Teams. Euer Auftrag: die richtigen Leute gewinnen, eure Schlüsselpersonen halten und mit Daten statt Bauchgefühl entscheiden. Was in den nächsten sechs Runden passiert, weiß niemand.';
+function introV(){return `<div class="news"><div class="band calm">Lagebesprechung</div><div class="body"><h2>Der Kampf um die Talente beginnt</h2><p>${SCEN}</p><ul class="newslist">${S.active.map(id=>`<li style="--c:${F(id).c}"><b>${F(id).name}</b> · ${F(id).br}: stark bei „${F(id).st[0]}“, schwach bei „${F(id).sw[0]}“</li>`).join('')}</ul><p class="muted" style="font-size:15px">Jedes Team findet seine ausführliche Ausgangssituation und seine Ziele im eigenen Reiter unter „Briefing“.</p><button class="pri" data-act="intro">Weiter zu Runde 1</button></div></div>`}
+function newsV(){const r=R[S.round];return `<div class="news"><div class="band${r.crisis?'':' calm'}">${r.crisis?'<span class="pulse"></span>'+r.crisis:'Runde '+(S.round+1)+' von 6'}</div><div class="body"><h2>${r.t}</h2><p>${r.story}</p>
+ ${S.news.length?`<ul class="newslist">${S.news.map(([id,t])=>`<li style="--c:${id?F(id).c:'var(--red)'}">${t}</li>`).join('')}</ul>`:''}<button class="pri" data-act="begin">Runde starten (Timer ${S.min}:00)</button></div></div>`}
+
+function tabs(){return `<div class="tabs" role="tablist"><button role="tab" aria-selected="${S.tab==='admin'}" data-act="tab" data-v="admin">Spielleitung</button><button role="tab" aria-selected="${S.tab==='obs'}" data-act="tab" data-v="obs">Beobachtung (Team)</button>${S.active.map(id=>`<button role="tab" style="--c:${F(id).c}" aria-selected="${S.tab===id}" data-act="tab" data-v="${id}"><span class="dot"></span>${F(id).name}${S.dec[id].sub?' <span class="ok">✓</span>':''}</button>`).join('')}</div>`}
+
+function joinInfoV(){if(ROLE!=='lead')return '';return `<div class="panel joininfo"><h3 style="margin-top:0">Spielnummer <span class="gid">${GID}</span></h3><p class="muted" style="margin:0 0 8px">Alle öffnen denselben Link, geben diese Nummer und den Code ihrer Karte ein.${NET&&NET.kind==='local'?' Testmodus: nur Tabs auf diesem Gerät.':''}</p><div class="chips">${S.active.map(id=>`<span class="chip ${S.seen&&S.seen[id]?'g':'n'}"><span class="dot" style="--c:${F(id).c}"></span> ${F(id).name}: ${S.seen&&S.seen[id]?'verbunden':'wartet'}</span>`).join(' ')}</div></div>`}
+function adminV(){if(ROLE==='lead'&&!S.mkt)return joinInfoV()+adminV0().replace(/<div class="scroll"><table><thead><tr><th>Firma<\/th><th class="n">Budget[\s\S]*?<\/table><\/div>/,'<button data-act="mkt">Marktdaten anzeigen</button><p class="muted">Zeigt alle Firmenwerte. Nur öffnen, wenn niemand auf den Beamer schaut.</p>');return (ROLE==='lead'?joinInfoV():'')+adminV0()}
+function adminV0(){const all=S.up||S.active.every(id=>S.dec[id].sub);return `<div class="admin"><div class="panel"><h2 style="font-size:26px">Spielleitung</h2><p class="muted">Admin-Sicht: Nur ihr seht alle Unternehmen. Teams geben ihre Entscheidung in ihrem Reiter ab.</p>
+ <ul class="status">${S.active.map(id=>`<li><span class="dot" style="--c:${F(id).c}"></span>${F(id).name}<span>${S.dec[id].miss?'<span class="dn">setzt aus</span>':S.dec[id].sub?'<span class="ok">eingereicht</span>':'<span class="muted">offen</span>'}</span></li>`).join('')}</ul>
+ <div class="rowbtn"><button class="pri" data-act="resolve"${all?'':' disabled'}>Runde auswerten</button>${all?'':`<button data-act="resolve" data-v="force">Trotzdem auswerten</button>`}</div>${all?'':'<p class="muted" style="font-size:14px">Offene Teams setzen bei „Trotzdem auswerten“ diese Runde aus.</p>'}</div>
+ <div class="panel"><h3 style="margin-top:0">Gesamtmarkt (BI-Admin-Dashboard)${ROLE==='lead'?' <button data-act="mkt" style="min-height:34px;padding:4px 10px">Ausblenden</button>':''}</h3><div class="scroll"><table><thead><tr><th>Firma</th><th class="n">Budget</th><th class="n">Kompetenz</th><th class="n">Bindung</th><th class="n">Attrakt.</th><th class="n">Zukunft</th><th class="n">Netzwerk</th><th class="n">Score</th></tr></thead><tbody>
+ ${ranking().map(id=>{const f=S.firms[id];return `<tr><td><span class="dot" style="--c:${F(id).c}"></span> ${F(id).name}${S.alli[id]?' <span class="badge">Allianz</span>':''}</td><td class="n">${f.budget}</td><td class="n">${f.skills} %</td><td class="n">${f.bind}</td><td class="n">${f.attr}</td><td class="n">${f.zuk}</td><td class="n">${netz(id)} %</td><td class="n"><b>${fmt(score(id))}</b></td></tr>`}).join('')}</tbody></table></div></div></div>`}
+
+function netSvg(id,show){const Fd=F(id),f=S.firms[id],cx=160,cy=118,rad=86;const pos=Fd.p.map((_,i)=>[cx+rad*Math.cos(-Math.PI/2+i*2*Math.PI/5),cy+rad*Math.sin(-Math.PI/2+i*2*Math.PI/5)]);
+ const ini=n=>n.split(' ').map(w=>w[0]).join('');
+ return `<svg viewBox="0 0 320 236" role="img" aria-label="Wissensnetzwerk von ${Fd.name}">${edges(Fd).map(([a,b])=>{const g=f.rm.includes(a)||f.rm.includes(b);return `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="${g?'#D8CFB5':'#1B1B2F'}" stroke-width="${g?1.5:2.5}"${g?' stroke-dasharray="4 4"':''}/>`}).join('')}
+ ${Fd.p.map((p,i)=>{const g=f.rm.includes(i),nw=show&&i===Fd.nw;return `<g><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="21" fill="${g?'#FFF9EA':Fd.c}" stroke="${nw?'#EE4266':g?'#C9BFA3':'#1B1B2F'}" stroke-width="${nw?6:3}" ${g?' stroke-dasharray="4 3"':''}/><text x="${pos[i][0]}" y="${pos[i][1]+5}" text-anchor="middle" font-family="Inter Tight,sans-serif" font-weight="800" font-size="15" fill="${g?'#9A917A':txt(Fd.c)}">${ini(p[0])}</text></g>`}).join('')}</svg>`}
+
+function firmV(id){const Fd=F(id),f=S.firms[id],d=S.dec[id],r=S.round,RR=R[r],out=r===4,lock=d.sub||S.up;const show=S.roles[id]||(r===1&&d.ds==='ja');
+ const kp=KPIS.map(([k,l,u])=>{const on=d.un.includes(k);return out?`<div class="kpi locked"><span>${l}</span><b>Daten nicht verfügbar</b></div>`:on?`<div class="kpi"><span>${l}</span><b>${val(id,k)}${u?' '+u:''}</b></div>`:`<button class="kpi locked" data-act="unlock" data-v="${k}"${d.un.length>=3||lock?' disabled':''}><span>${l}</span><b>Freischalten</b></button>`}).join('');
+ const o=RR.o.find(x=>x.id===d.opt),cost=(o?(r===0?o.c:o.c):0)+(d.sp==='check'?5:0);
+ let extra='';
+ if(r===0)extra=`<div class="talents">${TAL.map((t,i)=>{const top=Object.entries(t.pr).sort((a,b)=>b[1]-a[1])[0][0];const all=S.prefs[id]||(S.round===0&&d.ds==='ja');return `<button class="tal" aria-pressed="${d.tal===i}" data-act="tal" data-v="${i}"${lock?' disabled':''}><strong>${t.n}</strong><small>${t.f} · Kompetenz +${t.g}</small>${all?`<div class="prefs">${Object.entries(t.pr).map(([k,v])=>`<span>${PL[k]}</span><span class="pbar" style="width:${v*10}%"></span>`).join('')}</div><small>Wunschbranche: ${t.m?F(t.m).br:'egal'}</small>`:`<small>Bekannt: Wichtig ist ${PL[top]}</small>`}</button>`}).join('')}</div>`;
+ if(r===1)extra=`<div class="warn"><b>Warnung:</b> ${Fd.p[Fd.nw][0]} (${Fd.p[Fd.nw][1]}) hat ein erhöhtes Wechselrisiko. Leistungsbewertung: durchschnittlich.</div>`;
+ const others=S.active.filter(x=>x!==id);
+ return `<div class="fv" style="--c:${Fd.c}"><section class="panel"><div class="fhead"><h2>${Fd.name}</h2><span class="muted">${Fd.br} · nur für dieses Team</span>${S.alli[id]?`<span class="badge">Allianz mit ${F(S.alli[id]).name}</span>`:''}</div>
+ <button data-act="brief" style="margin-bottom:10px">${d.brief?'Briefing schließen':'Briefing: Ausgangssituation und Ziele'}</button>
+ ${d.brief?`<div class="ki" style="margin:0 0 12px"><b>Ausgangssituation</b><p style="margin:6px 0 10px">${Fd.sit}</p><b>Eure Ziele</b><ul style="margin:6px 0 0;padding-left:20px"><li><b>Geheime Mission (+5 Punkte):</b> ${MISSIONS[Fd.mission]}</li>${Fd.goals.map(g=>`<li>${g}</li>`).join('')}</ul></div>`:''}
+ <div class="budget"><b>${f.budget}</b><span class="muted">Budgetpunkte</span></div>
+ <h3>Dashboard <small>${out?'Systeme ausgefallen':d.un.length+' von 3 KPIs freigeschaltet'}</small></h3><div class="kpis">${kp}</div>
+ <h3>Wissensnetzwerk <small>Wer hält das Netzwerk zusammen?</small></h3><div class="netbox">${netSvg(id,show)}</div>
+ <div class="legend">${Fd.p.map((p,i)=>`<span class="${f.rm.includes(i)?'gone':show&&i===Fd.nw?'nw':''}">${p[0]}, ${p[1]}${show&&i===Fd.nw?' (Netzwerker)':''}</span>`).join('')}</div>
+ <h3>Daten-Insight</h3><div class="insight"><q>${RR.ins.replace(/^[^:]+: /,'').replace(/[„“]/g,'')}</q><div class="muted" style="font-size:14px">${RR.ins.split(':')[0]}</div>${d.sp==='check'?`<div class="reveal">Datencheck: ${RR.err}</div>`:''}</div>
+ <div class="rowbtn"><button data-act="ki">${d.ki?'KI-Berater ausblenden':'KI-Berater fragen'}</button><button data-act="mis">${d.mis?'Mission verbergen':'Geheime Mission'}</button></div>
+ ${d.ki?`<div class="ki"><b>KI-Berater:</b> ${RR.ki}</div>`:''}${d.mis?`<div class="ki"><b>Geheime Mission (+5 Punkte):</b> ${MISSIONS[Fd.mission]}</div>`:''}</section>
+ <section class="panel"><h2 style="font-size:28px">Runde ${r+1}: ${RR.t}</h2><p class="task">${RR.task}</p>${extra}
+ <div class="opts">${RR.o.map(x=>`<button class="opt" aria-pressed="${d.opt===x.id}" data-act="opt" data-v="${x.id}"${lock||x.c>f.budget?' disabled':''}><strong>${x.l}</strong><span class="cost">${x.c?'–'+x.c:'0'}</span><small>${x.d}</small></button>`).join('')}</div>
+ ${r===3&&d.opt==='A'?`<label class="field">Ziel des Angriffs<select data-act="tgt"${lock?' disabled':''}><option value="">Bitte wählen</option>${others.map(x=>`<option value="${x}"${d.tgt===x?' selected':''}>${F(x).name}</option>`).join('')}</select></label>`:''}
+ <div class="box"><h4>Datenschutz-Dilemma</h4><div>${RR.ds}</div><div class="muted" style="font-size:14px;margin-top:4px">Bei Ja: ${RR.dsy}</div><div class="yn"><button data-act="ds" data-v="ja" aria-pressed="${d.ds==='ja'}"${lock?' disabled':''}>Ja</button><button data-act="ds" data-v="nein" aria-pressed="${d.ds==='nein'}"${lock||(d.ds==='ja'&&r<2)?' disabled':''}>Nein</button></div></div>
+ <label class="field">Spezialaktion<select data-act="sp"${lock?' disabled':''}><option value="none"${d.sp==='none'?' selected':''}>Keine</option><option value="check"${d.sp==='check'?' selected':''}>Datencheck (–5 Budget)</option>${r<5?`<option value="ally"${d.sp==='ally'?' selected':''}>Allianz anbieten</option>`:''}</select></label>
+ ${d.sp==='ally'?`<label class="field">Allianz anbieten an<select data-act="ally"${lock?' disabled':''}><option value="">Bitte wählen</option>${others.map(x=>`<option value="${x}"${d.ally===x?' selected':''}>${F(x).name}</option>`).join('')}</select></label>`:''}
+ <label class="field">Mit welcher Kennzahl begründet ihr eure Entscheidung?<select data-act="kpi"${lock?' disabled':''}><option value="">Bitte wählen</option>${KSEL.map(([k,l])=>`<option value="${k}"${d.kpi===k?' selected':''}>${l}</option>`).join('')}</select></label>
+ <div class="sum"><span>Kosten diese Runde${r===0?' (nur bei Zusage)':''}</span><b>${cost} von ${f.budget}</b></div>${d.msg?`<p class="err">${d.msg}</p>`:''}
+ ${d.miss?`<div class="done" style="border-color:var(--red);background:var(--peach)"><b>Zeit abgelaufen.</b> Eure Entscheidung war unvollständig, ihr setzt diese Runde aus.</div>`:lock?`<div class="done"><b>${S.up&&d.auto?'Zeit abgelaufen, eure Auswahl wurde automatisch eingereicht.':'Entscheidung eingereicht.'}</b> ${S.up?'Änderungen sind nicht mehr möglich.':'Wartet auf die Auswertung durch die Spielleitung. <button data-act="edit" style="margin-left:8px">Ändern</button>'}</div>`:`<div class="rowbtn"><button class="pri" data-act="submit"${cost>f.budget?' disabled':''}>Entscheidung verbindlich einreichen</button></div>`}</section></div>`}
+
+function decLabel(id){const d=S.last[id],RR=R[S.round];if(!d||!d.opt||!d.sub)return 'setzt diese Runde aus';const o=RR.o.find(x=>x.id===d.opt);let s=o.l;if(S.round===0&&d.tal!=null)s+=' an '+TAL[d.tal].n;if(S.round===3&&d.opt==='A'&&d.tgt)s+=' gegen '+F(d.tgt).name;return s}
+function rankV(fin){const rk=ranking(fin),mx=Math.max(...rk.map(id=>score(id,fin)),1);return `<div class="rank">${rk.map((id,i)=>{const sc=score(id,fin),df=S.before&&!fin?sc-S.before[id]:null;return `<div class="rk" style="--c:${F(id).c}"><span class="pos">${i+1}</span><span><span class="dot"></span> <b>${F(id).name}</b></span><span class="track"><span class="bar" style="display:block;width:${Math.max(4,sc/mx*100)}%"></span></span><span class="sc">${fmt(sc)}</span><span class="d ${df>0?'up':df<0?'dn':'muted'}">${df==null?'':(df>0?'+':'')+fmt(df)}</span></div>`}).join('')}</div>`}
+
+function resultsV(){const RR=R[S.round];return `<div class="panel"><h2 style="font-size:clamp(28px,4vw,44px)">Ergebnis Runde ${S.round+1}: ${RR.t}</h2><p class="muted">Live-Rangliste nach vorläufigem Workforce Performance Score</p>${rankV(false)}</div>
+ <div class="cols"><div class="panel"><h3 style="margin-top:0">Was passiert ist</h3><ul class="ev">${S.ev.length?S.ev.map(([id,t])=>`<li style="--c:${id?F(id).c:'var(--steel)'}">${t}</li>`).join(''):'<li>Keine besonderen Ereignisse.</li>'}</ul></div>
+ <div class="panel"><h3 style="margin-top:0">Entscheidungen</h3><ul class="ev">${S.active.map(id=>`<li style="--c:${F(id).c}"><b>${F(id).name}:</b> ${decLabel(id)}</li>`).join('')}</ul>
+ <h3>Versteckter Datenfehler</h3><div class="insight"><b>${RR.ins}</b><div class="reveal">${RR.err}</div></div>
+ <div class="rowbtn"><button class="pri" data-act="next">${S.round<5?'Weiter zu Runde '+(S.round+2):'Zur Siegerehrung'}</button></div></div></div>`}
+
+function chartV(){const H=S.hist,ids=S.active,all=H.flatMap(h=>ids.map(id=>h.s[id])),lo=Math.floor(Math.min(...all)/5)*5-5,hi=Math.ceil(Math.max(...all)/5)*5+5;const x=i=>H.length>1?i/(H.length-1)*600:0,y=v=>200-(v-lo)/(hi-lo)*200;
+ return `<div class="chart"><svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label="Scoreverlauf">${ids.map(id=>`<polyline fill="none" stroke="${F(id).c}" stroke-width="3" vector-effect="non-scaling-stroke" points="${H.map((h,i)=>x(i)+','+y(h.s[id])).join(' ')}"/>`).join('')}</svg><div class="lg"><span class="muted">${H.map(h=>h.l).join(' → ')} · Skala ${lo}–${hi} Punkte</span>${ids.map(id=>`<span><span class="dot" style="--c:${F(id).c}"></span> ${F(id).name}</span>`).join('')}</div></div>`}
+
+function finalV(){const rk=ranking(true),w=rk[0],tie=rk.length>1&&score(rk[0],true)===score(rk[1],true);
+ return navV(null,'theory','Zur Auswertung')+`<div class="winner" style="--c:${F(w).c};--wc:${txt(F(w).c)}"><h2>${F(w).name} gewinnt den Talent War</h2><p>${fmt(score(w,true))} Punkte${tie?' · Gleichstand mit '+F(rk[1]).name+', entschieden durch den Tie-Breaker (Kompetenz, Netzwerk, Budget)':''}</p></div>
+ <div class="cols"><div class="panel"><h3 style="margin-top:0">Endstand</h3>${rankV(true)}<h3>Verlauf über alle Runden</h3>${chartV()}</div>
+ <div class="panel"><h3 style="margin-top:0">Rollen-Auflösung: Wer war der Netzwerker?</h3><ul class="ev">${S.active.map(id=>{const Fd=F(id),g=S.firms[id].rm.includes(Fd.nw);return `<li style="--c:${Fd.c}"><b>${Fd.name}:</b> ${Fd.p[Fd.nw][0]}, ${Fd.p[Fd.nw][1]} ${g?'(ist gegangen)':'(ist geblieben)'}</li>`}).join('')}</ul>
+ <h3>Geheime Missionen</h3><ul class="ev">${S.active.map(id=>`<li style="--c:${F(id).c}"><b>${F(id).name}:</b> ${MISSIONS[F(id).mission]} ${misOk(id)?'<span class="ok">Erfüllt, +5</span>':'<span class="muted">Nicht erfüllt</span>'}</li>`).join('')}</ul></div></div>
+ <div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Score im Detail</h3><div class="scroll"><table><thead><tr><th>Firma</th><th class="n">Kompetenz ×0,30</th><th class="n">Bindung ×0,25</th><th class="n">Wirtschaftl. ×0,20</th><th class="n">Netzwerk ×0,15</th><th class="n">Zukunft ×0,10</th><th class="n">Fakten</th><th class="n">Datenschutz</th><th class="n">Mission</th><th class="n">Abzüge</th><th class="n">Score</th></tr></thead><tbody>
+ ${rk.map(id=>{const p=parts(id),f=S.firms[id],ab=(p.skills<60?10:0)+(f.budget<=0?10:0);return `<tr><td>${F(id).name}</td><td class="n">${p.skills}</td><td class="n">${p.bind}</td><td class="n">${p.wirt}</td><td class="n">${p.netz}</td><td class="n">${p.zuk}</td><td class="n">+${f.fak}</td><td class="n">${f.ds?'–'+5*f.ds:'0'}</td><td class="n">${misOk(id)?'+5':'0'}</td><td class="n">${ab?'–'+ab:'0'}</td><td class="n"><b>${fmt(score(id,true))}</b></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Was ihr erlebt habt</h3><div class="scroll"><table><tbody>${LEARN.map(([a,b])=>`<tr><td style="white-space:nowrap"><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+function rulesV(){return `<div class="panel rules"><h2>Regeln & Daten (Spielmaterial v1)</h2><p class="muted">Alle Werte sind Startvorschläge zum Testen und lassen sich nach dem Testlauf anpassen.</p>
+ <section><h3>So gewinnt man</h3><div class="formula">Score = 0,30 × Kompetenzabdeckung + 0,25 × Bindung + 0,20 × Wirtschaftlichkeit + 0,15 × Netzwerkstabilität + 0,10 × Zukunftsfähigkeit + Fakten-Punkte – 5 je Datenschutzverstoß<br>Am Spielende: +5 für erfüllte Mission, –10 bei Kompetenz unter 60 %, –10 bei Budget 0<br>Wirtschaftlichkeit = Restbudget ÷ Startbudget × 100 · Netzwerkstabilität = verbleibende Verbindungen ÷ alle Verbindungen × 100<br>Gleichstand: höhere Kompetenz, dann Netzwerk, dann Restbudget. Es gibt immer genau einen Sieger.</div></section>
+ <section><h3>Startdaten</h3><div class="scroll"><table><thead><tr><th>Firma</th><th>Branche</th><th class="n">Budget</th><th class="n">Kompetenz</th><th class="n">Bindung</th><th class="n">Attrakt.</th><th class="n">Zukunft</th><th class="n">Startscore</th><th>Stärken / Schwächen</th></tr></thead><tbody>${FIRMS.map(f=>{const s=.3*f.skills+.25*f.bind+20+15+.1*f.zuk;return `<tr><td><span class="dot" style="--c:${f.c}"></span> ${f.name}</td><td>${f.br}</td><td class="n">${f.budget}</td><td class="n">${f.skills} %</td><td class="n">${f.bind}</td><td class="n">${f.attr}</td><td class="n">${f.zuk}</td><td class="n">${fmt(s)}</td><td>${f.st.join(', ')} / ${f.sw.join(', ')}</td></tr>`}).join('')}</tbody></table></div></section>
+ <section><h3>Runden, Optionen und Kosten</h3><div class="scroll"><table><thead><tr><th>Runde</th><th>Option</th><th class="n">Kosten</th><th>Wirkung</th><th>Passende Kennzahlen</th></tr></thead><tbody>${R.map((r,i)=>r.crisis?'':r.o.map((o,j)=>`<tr>${j===0?`<td rowspan="3"><b>${i+1}. ${r.t}</b></td>`:''}<td>${o.l}</td><td class="n">${o.c}</td><td>${o.d}</td><td>${o.k.map(k=>KSEL.find(x=>x[0]===k)[1]).join(', ')}</td></tr>`).join('')).join('')}</tbody></table></div><p class="muted">Jede Runde zusätzlich: 3 KPIs freischalten, eine Spezialaktion (Datencheck für 5 Budget = +1 Fakten-Punkt, oder Allianz anbieten), +1 Fakten-Punkt für eine passende Kennzahl als Begründung. Talent-Matching: Passung = Präferenz für das Paket × 4 + Attraktivität ÷ 10 + 6 bei Wunschbranche.</p></section>
+ <section><h3>Talentmarkt (Runde 1)</h3><div class="scroll"><table><thead><tr><th>Talent</th><th>Schwerpunkt</th><th class="n">Kompetenz</th><th class="n">Gehalt</th><th class="n">Karriere</th><th class="n">Flexibilität</th><th>Wunschbranche</th></tr></thead><tbody>${TAL.map(t=>`<tr><td>${t.n}</td><td>${t.f}</td><td class="n">+${t.g}</td><td class="n">${t.pr.geld}</td><td class="n">${t.pr.karriere}</td><td class="n">${t.pr.flex}</td><td>${t.m?F(t.m).br:'egal'}</td></tr>`).join('')}</tbody></table></div></section>
+ <section><h3>Karten pro Runde</h3><div class="scroll"><table><thead><tr><th>Runde</th><th>Datenschutz-Dilemma (Ja = –5 Punkte)</th><th>Datenfehler</th><th>KI-Berater (vorgeschriebener Text)</th></tr></thead><tbody>${R.map((r,i)=>r.crisis?'':`<tr><td><b>${i+1}. ${r.t}</b></td><td>${r.ds}<br><span class="muted">${r.dsy}</span></td><td>${r.ins}<br><span class="muted">${r.err}</span></td><td>${r.ki}</td></tr>`).join('')}</tbody></table></div></section>
+ <section><h3>War-Game-Elemente</h3><div class="scroll"><table><tbody><tr><td><b>Abwerben</b> (Runde 4)</td><td>Gelingt, wenn Attraktivität + 25 (+15 Datenleck, +15 Verrat) größer ist als die Bindung des Ziels (+20 bei Verteidigung). Abgeworben wird die am besten vernetzte Person.</td></tr><tr><td><b>Allianz</b></td><td>Bieten sich zwei Firmen in derselben Runde gegenseitig eine Allianz an: Kompetenz +4, Zukunft +3. Wer den Verbündeten angreift, verrät ihn (+15 Stärke, Allianz endet).</td></tr><tr><td><b>Geheime Missionen</b></td><td>${FIRMS.map(f=>f.name+': '+MISSIONS[f.mission]).join(' ')}</td></tr></tbody></table></div></section>
+ ${S.obsOK?`<section><h3>Nur für die Spielleitung</h3><p class="muted">Runde 3 und 5 sind Überraschungsrunden. Nicht vor dem Spiel zeigen.</p><details><summary>Überraschungsrunden anzeigen</summary><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Runde</th><th>Ereignis</th><th>Optionen</th><th>Karten</th></tr></thead><tbody>${R.map((r,i)=>r.crisis?`<tr><td><b>${i+1}. ${r.t}</b></td><td>${i===2?'Alle verlieren sofort 30 % Budget.':'Keine KPI-Daten. Je früherem Datenschutzverstoß Bindung und Attraktivität –5. Fortis Security Attraktivität +10. Firmen mit Netzwerker Bindung +5.'}</td><td>${r.o.map(o=>o.l+' ('+o.c+'): '+o.d).join('<br>')}</td><td>${r.ds}<br><span class="muted">${r.ins} ${r.err}</span><br><span class="muted">KI: ${r.ki}</span></td></tr>`:'').join('')}</tbody></table></div></details><details style="margin-top:8px"><summary>Beobachtungsleitfaden für Person 3: alle Szenarien</summary>${R.map((r,i)=>`<h3 style="margin-top:16px">${i+1}. ${r.t}</h3><p><b>Worauf achten:</b> ${OBS[i].w}</p><div class="scroll"><table><thead><tr><th>Option</th><th>Deutung</th><th>Theoriebezug</th></tr></thead><tbody>${r.o.map(o=>`<tr><td><b>${o.l}</b></td><td>${OBS[i].o[o.id][0]}</td><td>${OBS[i].o[o.id][1]}</td></tr>`).join('')}</tbody></table></div><p><b>Datenschutz „Ja“:</b> ${OBS[i].ds} <b>KI:</b> ${OBS[i].ki}</p>`).join('')}</details><details style="margin-top:8px"><summary>Alle Fazit-Varianten für Person 3</summary>${fzAllV()}</details><details style="margin-top:8px"><summary>Netzwerker je Firma anzeigen</summary><ul class="ev" style="margin-top:8px">${FIRMS.map(f=>`<li style="--c:${f.c}">${f.name}: ${f.p[f.nw][0]}, ${f.p[f.nw][1]}</li>`).join('')}</ul></details></section>`:'<section>'+lockV('Leitfaden und Spoiler')+'</section>'}</div>`}
+
+const KIO=['geld','C','A','A','C','C'];
+const pl=(n,s,p)=>n+' '+(n===1?s:p);
+const kiF=(r,d)=>r===0?d.opt==='geld'&&d.tal===0:d.opt===KIO[r];
+const OBS=[
+ {w:'Wählen alle dasselbe Top-Talent? Achten die Teams auf die Präferenzen oder nur auf den Kompetenzgewinn?',o:{geld:['Setzt auf Geld als Hebel. Wirkt stark, ignoriert aber die Präferenzen des Talents.','HR Analytics nur halb genutzt: Die Präferenzdaten lagen vor, wurden aber nicht ausgewertet.'],karriere:['Passt das Angebot an das Talent an. Das ist datenbasiertes Matching.','Recruiting über Passung statt Preis: Kennzahlen und Präferenzen zusammen lesen.'],flex:['Günstig und zielgenau, wenn das Talent Flexibilität will.','Business Value: kleiner Einsatz, großer Effekt, wenn die Analyse stimmt.']},ds:'Social-Media-Screening von Bewerber:innen: Information gewonnen, Datenschutz geopfert.',ki:'Wer dem KI-Berater folgt, landet bei Kemal Arslan mit Top-Gehalt. Folgen mehrere Teams, kollidieren sie im Bieterkampf.'},
+ {w:'Erkennen die Teams im Netzwerk, dass die „durchschnittliche“ Person zentral ist? Wer schaut auf die Netzwerkstabilität?',o:{A:['Hält die Person sicher: Netzwerkwert erkannt oder bewusst vorsichtig.','Soziale Netzwerkanalyse: Zentralität zählt mehr als die Leistungsbewertung.'],B:['Mittelweg. Bei niedriger Bindung riskant, denn unter 55 geht die Person.','Predictive Analytics: Bindung ist ein Frühindikator für Abwanderung.'],C:['Folgt der Leistungsbewertung oder dem KI-Rat und übersieht das Netzwerk.','Typischer Fehler: Einzelleistung ist nicht gleich Netzwerkbeitrag.']},ds:'Private Chats auswerten ist Überwachung der Belegschaft. In der Praxis bräuchte es mindestens den Betriebsrat.',ki:'Der KI-Rat „Risiko akzeptieren“ ist absichtlich falsch: Die KI sieht nur die Leistung, nicht die Verbindungen.'},
+ {w:'Reagieren die Teams auf den Schock panisch (sparen) oder strategisch (investieren, Bindung sichern)?',o:{A:['Kurzfristig rational, kostet aber Bindung und Zukunft.','Kurzfristige gegen langfristige Kennzahlen: Budget gerettet, Belegschaft verunsichert.'],B:['Antizyklisch: in der Krise in Kompetenzen investieren.','Workforce Analytics: Kompetenzen von morgen statt Kosten von heute.'],C:['Sichert Vertrauen. Bindung wird als Kapital behandelt.','Fluktuation ist teuer: Wer jetzt Leute verliert, zahlt später mehr.']},ds:'Gesundheitsdaten gehören zu den besonders geschützten Daten (Art. 9 DSGVO). Damit Einsparungen zu begründen ist ein schwerer Verstoß.',ki:'Der KI-Rat „sparen“ ist nicht falsch, aber einseitig: Er optimiert nur das Budget.'},
+ {w:'Wer greift an, wer verteidigt sich? Kommt es zum Verrat einer Allianz?',o:{A:['Offensiv: Gewinnt, was ein anderes Team verliert.','Business War Game: Nullsummen-Logik auf dem Talentmarkt.'],B:['Defensiv: schützt die eigenen Schlüsselpersonen.','Retention vor Recruiting: Halten ist günstiger als Ersetzen.'],C:['Entwickelt eigene Leute und macht sich unabhängig vom Markt.','„Make statt Buy“: Kompetenzen intern aufbauen.']},ds:'Gehaltsdaten aus einem Datenleck zu kaufen heißt, gestohlene Daten zu nutzen. Ethisch und rechtlich klar daneben.',ki:'Der KI-Rat zielt auf die Firma mit der niedrigsten Bindung. Das ist plausibel, aber vorhersehbar.'},
+ {w:'Wie entscheiden die Teams ohne Daten? Wer wird für frühere Datenschutzverstöße bestraft?',o:{A:['Setzt auf Transparenz und Vertrauen nach innen.','Datenschutz als Vertrauensfaktor: Offenheit stabilisiert die Bindung.'],B:['Fokus auf das Image nach außen.','Employer Branding in der Krise.'],C:['Abwarten, ohne Daten auf Bauchgefühl.','Ohne Daten keine Analytics. Abwarten ist auch eine Entscheidung mit Folgen.']},ds:'Einen Datenvorfall zu verschweigen verstößt gegen die Meldepflicht: Datenpannen müssen innerhalb von 72 Stunden gemeldet werden (Art. 33 DSGVO).',ki:'Der KI-Rat „abwarten“ ist falsch. Hier zeigt sich, wer der KI blind folgt.'},
+ {w:'Denken die Teams langfristig, oder horten sie Budget für den Score?',o:{A:['Investiert in Zukunft und Kompetenzen statt in Punkte.','Strategische Workforce-Planung.'],B:['Stärkt Bindung und Arbeitgebermarke.','Employer Branding und Mitarbeiterbindung.'],C:['Optimiert den Score über das Budget.','Wenn eine Kennzahl zum Ziel wird, verliert sie ihre Aussagekraft.']},ds:'Tracking einzelner Mitarbeitender ist Leistungs- und Verhaltenskontrolle. Das ist mitbestimmungspflichtig (§ 87 BetrVG) und schadet dem Vertrauen.',ki:'Der KI-Rat „Budget sichern“ optimiert eine einzelne Kennzahl.'}
+];
+function sig(id,d,r){const s=[],RR=R[r],o=RR.o.find(x=>x.id===d.opt);
+ if(d.opt&&d.ki)s.push(kiF(r,d)?['folgt dem KI-Berater','w']:['hat den KI-Rat gelesen und ist abgewichen','g']);else if(d.opt&&kiF(r,d))s.push(['wählt, was die KI empfohlen hätte','w']);
+ if(d.ds==='ja')s.push(['Datenschutzverstoß','b']);
+ if(d.sp==='check')s.push(['prüft die Datenqualität','g']);
+ if(d.kpi&&o)s.push(o.k.includes(d.kpi)?['begründet mit passender Kennzahl','g']:['Begründung passt nicht zur Entscheidung','w']);
+ if(r!==4)s.push(d.un.length?['schaut auf: '+d.un.map(k=>KPIS.find(x=>x[0]===k)[1]).join(', '),'n']:['keine KPIs angesehen (Bauchgefühl?)','w']);
+ if(d.sp==='ally'&&d.ally)s.push(['bietet '+F(d.ally).name+' eine Allianz an','n']);
+ if(r===1&&d.ds==='ja')s.push(['kennt den Netzwerker durch die Chat-Auswertung','b']);
+ if(r===3&&d.opt==='A'&&d.tgt)s.push([S.alli[id]===d.tgt?'plant Verrat an '+F(d.tgt).name:'greift '+F(d.tgt).name+' an','w']);
+ return s}
+const chip=([t,k])=>`<span class="chip ${k}">${t}</span>`;
+function prof(id){let n=0,ki=0,ds=0,ck=0,ok=0,at=0,sv=0;S.log.forEach(({r,d})=>{const x=d[id];if(!x||!x.sub)return;n++;if(kiF(r,x))ki++;if(x.ds==='ja')ds++;if(x.sp==='check')ck++;const o=R[r].o.find(y=>y.id===x.opt);if(o&&o.k.includes(x.kpi))ok++;if(r===3&&x.opt==='A')at++;if(o&&o.c===0)sv++});
+ const l=[];if(ds>=2)l.push('Datensammler');if(at)l.push('Angreifer');if(sv>=3)l.push('Sparfuchs');if(ok>=4)l.push('Faktenorientiert');if(ki>=3)l.push('KI-gläubig');if(ck>=2)l.push('Datenprüfer');return{n,ki,ds,ck,ok,at,sv,l:l.length?l:['Ausgewogen']}}
+function patV(){return `<div class="scroll"><table><thead><tr><th>Firma</th><th>Profil</th><th class="n">KI gefolgt</th><th class="n">Datenschutz</th><th class="n">Datenchecks</th><th class="n">Passende Begründung</th><th>Netzwerker</th></tr></thead><tbody>${S.active.map(id=>{const p=prof(id),g=S.firms[id].rm.includes(F(id).nw);return `<tr><td><span class="dot" style="--c:${F(id).c}"></span> ${F(id).name}</td><td>${p.l.join(', ')}</td><td class="n">${p.ki}/${p.n}</td><td class="n">${p.ds}</td><td class="n">${p.ck}</td><td class="n">${p.ok}/${p.n}</td><td>${g?'verloren':'noch da'}</td></tr>`}).join('')}</tbody></table></div>`}
+function obsV(){const r=S.round,RR=R[r],O=OBS[r];let col='';if(r===0){const by={};S.active.forEach(id=>{const t=S.dec[id].tal;if(t!=null)(by[t]=by[t]||[]).push(F(id).name)});const c=Object.entries(by).filter(([t,a])=>a.length>1);if(c.length)col=`<div class="warn"><b>Bieterkampf droht:</b> ${c.map(([t,a])=>TAL[t].n+' ('+a.join(', ')+')').join('; ')}</div>`}
+ return `<div class="panel"><div class="snav"><h2 style="font-size:28px">Beobachtung, Runde ${r+1}: ${RR.t}</h2><button data-act="lockobs">Sperren</button></div><p class="task"><b>Worauf achten:</b> ${O.w}</p>${col}${aiV(false)}
+ <div class="scroll"><table class="obs"><thead><tr><th>Firma</th><th>Stand</th><th>Entscheidung</th><th>Deutung</th><th>Signale</th></tr></thead><tbody>${S.active.map(id=>{const d=S.dec[id],o=RR.o.find(x=>x.id===d.opt);return `<tr><td><span class="dot" style="--c:${F(id).c}"></span> <b>${F(id).name}</b></td><td>${d.miss?'setzt aus':d.sub?'eingereicht':o?'Entwurf':'noch nichts'}</td><td>${o?o.l+(r===0&&d.tal!=null?' an '+TAL[d.tal].n:''):'–'}</td><td>${o?O.o[o.id][0]:''}</td><td>${sig(id,d,r).map(chip).join(' ')}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="cols"><div class="panel"><h3 style="margin-top:0">Alle Szenarien dieser Runde</h3><div class="scroll"><table><thead><tr><th>Option</th><th>Deutung</th><th>Theoriebezug fürs Fazit</th></tr></thead><tbody>${RR.o.map(o=>`<tr><td><b>${o.l}</b></td><td>${O.o[o.id][0]}</td><td>${O.o[o.id][1]}</td></tr>`).join('')}</tbody></table></div>
+ <p><b>Datenschutz „Ja“:</b> ${O.ds}</p><p><b>KI-Berater:</b> ${O.ki}</p><p><b>Datenfehler:</b> ${RR.err}</p></div>
+ <div class="panel"><h3 style="margin-top:0">Muster bisher</h3>${S.log.length?patV():'<p class="muted">Erscheint nach der ersten ausgewerteten Runde.</p>'}</div></div>`}
+function tot(){let n=0,ki=0,ds=0,ck=0,ok=0;S.log.forEach(({r,d})=>Object.values(d).forEach(x=>{if(!x.sub)return;n++;if(kiF(r,x))ki++;if(x.ds==='ja')ds++;if(x.sp==='check')ck++;const o=R[r].o.find(y=>y.id===x.opt);if(o&&o.k.includes(x.kpi))ok++}));return{n,ki,ds,ck,ok}}
+const THEMES=[['Business War Game','Gemeinsamer Talentmarkt, Bieterkämpfe, Abwerben, Allianzen',t=>`${pl(S.st.bid,'Bieterkampf','Bieterkämpfe')}, ${pl(S.st.poach,'erfolgreiche Abwerbung','erfolgreiche Abwerbungen')}${S.st.verrat?', '+S.st.verrat+'× Verrat':''}`],['Analytics HR/WF','Nur 3 KPIs pro Runde, jede Entscheidung mit einer Kennzahl begründen',t=>`${t.ok} von ${t.n} Entscheidungen mit passender Kennzahl begründet`],['Daten/Statistik','Ein versteckter Datenfehler pro Runde, Datencheck kostet Budget',t=>`${pl(t.ck,'Datencheck','Datenchecks')} bei ${t.n} Entscheidungen`],['Business Intelligence','Jedes Team sieht nur sein Dashboard, die Spielleitung den ganzen Markt',t=>'Live-Rangliste nach jeder Runde, Admin-Sicht für die Spielleitung'],['Soziale Netzwerkanalyse','Versteckter Netzwerker, Netzwerkstabilität zählt im Score',t=>`${S.st.nwLost} Netzwerker verloren`],['KI','KI-Berater mit absichtlich fehlerhaften Empfehlungen',t=>`${t.ki} von ${t.n} Entscheidungen entsprachen dem KI-Rat`],['Datenschutz','Ein Dilemma pro Runde, der Cyberangriff deckt Verstöße auf',t=>`${pl(t.ds,'Verstoß','Verstöße')}, der Cyberangriff traf ${pl(S.st.cyber,'Team','Teams')}`]];
+const NAMES='Havin · Louisa · Ceren';
+const CODE='2201';
+function lockV(t){return `<div class="panel lock"><h3 style="margin-top:0">${t||'Beobachtung'}: nur für Havin, Louisa und Ceren</h3><p class="muted">Code eingeben, um den Teambereich zu öffnen. Beim Wechsel in einen Firmen-Reiter sperrt er sich automatisch.</p><div class="rowbtn"><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="Code" placeholder="Code"><button class="pri" data-act="pin">Öffnen</button></div>${S.pinErr?'<p class="err">Falscher Code.</p>':''}</div>`}
+function slideV(){const s=S.slide,t=tot(),played=S.log.length>0;
+ if(s==='title')return `<section class="slide title"><div><p class="kicker">HR- und Workforce-Analytics · HfWU</p><h1>THE <b>TALENT</b> WAR</h1><p class="lead">Ein Business War Game: fünf Unternehmen, ein Talentmarkt, sechs Runden. Wer entscheidet mit Daten statt mit Bauchgefühl?</p><p class="muted">${NAMES}</p></div><div class="pieces" aria-hidden="true">${FIRMS.map((f,i)=>`<span style="--c:${f.c};--i:${i}">${f.name[0]}</span>`).join('')}</div>${navV(null,'about','Los geht’s')}</section>`;
+ if(s==='about')return `<section class="slide"><h2>Worum geht’s?</h2><div class="sgrid"><div class="scard"><h3>Euer Auftrag</h3><p>Ihr seid das HR-Team eines Unternehmens. Gewinnt Talente, haltet eure Schlüsselpersonen und entscheidet mit Kennzahlen.</p></div><div class="scard"><h3>Der Ablauf</h3><p>Lagebesprechung, dann 6 Runden à 5 Minuten. Pro Runde eine Entscheidung aus 3 Optionen. Danach die Auswertung.</p></div><div class="scard"><h3>So gewinnt ihr</h3><p>Ein Score aus Kompetenz, Bindung, Wirtschaftlichkeit, Netzwerk und Zukunft. Es gibt genau einen Sieger.</p></div><div class="scard"><h3>Achtung</h3><p>Eure Entscheidungen treffen die anderen Teams, und nicht jede Zahl stimmt.</p></div></div><p class="chips">${THEMES.map(x=>`<span class="chip n">${x[0]}</span>`).join(' ')}</p>${navV('title','start','Zum Spiel')}</section>`;
+ if(s==='theory')return `<section class="slide"><h2>Was steckte dahinter?</h2><p class="lead2">Jedes Thema aus der Vorlesung war eine Spielmechanik${played?', und so ist es heute gelaufen':''}.</p><div class="scroll"><table class="big"><thead><tr><th>Thema</th><th>Im Spiel</th><th>${played?'Heute beobachtet':'Beobachtung'}</th></tr></thead><tbody>${THEMES.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${played?c(t):'–'}</td></tr>`).join('')}</tbody></table></div>${navV('final','fazit','Zum Fazit')}</section>`;
+ if(s==='fazit'){const w=played?ranking(true)[0]:null;return `<section class="slide"><h2>Fazit</h2><div class="sgrid three"><div class="scard"><h3>Daten schlagen Bauchgefühl</h3><p>Aber nur, wenn man sie prüft: Stichprobe, Aktualität und Ausreißer entscheiden über die Aussagekraft.</p></div><div class="scard"><h3>Menschen sind Netzwerke</h3><p>Der Wert einer Person zeigt sich nicht nur in ihrer Leistung, sondern in ihren Verbindungen.</p></div><div class="scard"><h3>KI und Datenschutz</h3><p>KI unterstützt, denkt aber nicht für uns. Und jeder Datenvorteil auf Kosten der Privatsphäre rächt sich.</p></div></div>
+ ${played?`<div class="scard wide"><h3>Heute im Spiel</h3><ul><li>${F(w).name} gewinnt mit ${fmt(score(w,true))} Punkten.</li><li>${t.ki} von ${t.n} Entscheidungen folgten dem KI-Rat, ${S.st.nwLost} Netzwerker gingen verloren.</li><li>${pl(t.ds,'Datenschutzverstoß','Datenschutzverstöße')}, ${pl(t.ck,'Datencheck','Datenchecks')}, ${pl(t.ok,'Begründung','Begründungen')} mit passender Kennzahl.</li></ul></div>`:''}
+ <p class="ask">Zur Diskussion: Welche Entscheidung hättet ihr mit besseren Daten anders getroffen?</p><p class="thanks">Danke fürs Mitspielen!</p>${navV('theory',null,'')}</section>`}
+ return ''}
+function navV(b,n,l){return `<div class="snav">${b?`<button data-act="go" data-v="${b}">← Zurück</button>`:'<span></span>'}${n?`<button class="pri" data-act="go" data-v="${n}">${l} →</button>`:''}</div>`}
+function go(v){if(v==='start'){S.phase='start'}else if(v==='final'){S.phase='final'}else{S.phase='slide';S.slide=v}window.scrollTo(0,0);render()}
+
+const COMP={skills:'Kompetenzabdeckung',bind:'Mitarbeiterbindung',wirt:'Wirtschaftlichkeit',netz:'Netzwerkstabilität',zuk:'Zukunftsfähigkeit'};
+const WGT={skills:.3,bind:.25,wirt:.2,netz:.15,zuk:.1};
+function fx(){const t=tot(),rk=ranking(true),w=rk[0],z=rk[1]||rk[0],pw=parts(w),oth=rk.slice(1);let best='skills',bv=-1e9;
+ for(const k in WGT){const avg=oth.length?oth.reduce((s,id)=>s+parts(id)[k],0)/oth.length:0;const d=(pw[k]-avg)*WGT[k];if(d>bv){bv=d;best=k}}
+ return{W:F(w).name,Z:F(z).name,m:fmt(score(w,true)-score(z,true)),mv:score(w,true)-score(z,true),comp:COMP[best],prof:prof(w),k:t.ki,n:t.n,d:t.ds,c:t.ck,o:t.ok,nl:S.st.nwLost,y:S.active.length,b:S.st.bid,p:S.st.poach,v:S.st.verrat,cy:S.st.cyber}}
+const PH={W:'[Sieger]',Z:'[Zweiter]',m:'[Vorsprung]',comp:'[stärkster Bereich]',k:'[Zahl]',n:'[Zahl]',d:'[Zahl]',c:'[Zahl]',o:'[Zahl]',nl:'[Zahl]',y:'[Zahl]',b:'[Zahl]',p:'[Zahl]',cy:'[Zahl]'};
+const FZ=[
+ {t:'Einstieg',v:[{c:'Immer',f:x=>true,s:x=>`Wir haben in den letzten 45 Minuten fünf HR-Teams beobachtet, die unter Zeitdruck um dieselben Talente gekämpft haben. Ein paar Dinge sind uns dabei besonders aufgefallen.`}]},
+ {t:'Das Ergebnis',v:[
+  {c:'Knapper Sieg (unter 2 Punkte Vorsprung)',f:x=>x.mv<2,s:x=>`Das Ergebnis war extrem knapp: ${x.W} gewinnt mit nur ${x.m} Punkten Vorsprung vor ${x.Z}. Im Kampf um Talente entscheiden oft kleine Dinge, eine richtig gelesene Kennzahl oder eine gehaltene Schlüsselperson.`},
+  {c:'Deutlicher Sieg (über 10 Punkte Vorsprung)',f:x=>x.mv>10,s:x=>`${x.W} gewinnt deutlich, mit ${x.m} Punkten Vorsprung vor ${x.Z}. Den größten Unterschied hat ${x.W} bei der ${x.comp} gemacht.`},
+  {c:'Normaler Abstand',f:x=>true,s:x=>`${x.W} gewinnt mit ${x.m} Punkten Vorsprung vor ${x.Z}. Am stärksten war ${x.W} bei der ${x.comp}.`}]},
+ {t:'Warum der Sieger gewonnen hat',v:[
+  {c:'Sieger hat Datenschutzverstöße begangen',f:x=>x.prof.ds>=1,s:x=>`Bemerkenswert: ${x.W} hat gewonnen, obwohl es Datenschutzverstöße gab. Im Spiel kostet das nur Punkte. In der Realität kämen Bußgelder und ein Vertrauensverlust dazu, der sich kaum in Zahlen fassen lässt.`},
+  {c:'Sieger ist faktenorientiert oder prüft Daten',f:x=>x.prof.l.includes('Faktenorientiert')||x.prof.l.includes('Datenprüfer'),s:x=>`${x.W} hat am konsequentesten mit Kennzahlen begründet und Daten geprüft. Genau das ist der Kern von HR Analytics: Fakten statt Bauchgefühl.`},
+  {c:'Sieger hat vor allem gespart',f:x=>x.prof.l.includes('Sparfuchs'),s:x=>`${x.W} hat vor allem über das Budget gewonnen. Das ist ein Punkt zum Nachdenken: Wenn eine Kennzahl zum Ziel wird, optimiert man die Zahl, nicht unbedingt das Unternehmen.`},
+  {c:'Sieger hat angegriffen',f:x=>x.prof.l.includes('Angreifer'),s:x=>`${x.W} hat offensiv gespielt und abgeworben. Im War Game zahlt sich das aus. In der Realität kostet aggressives Abwerben aber Vertrauen und den Ruf als Arbeitgeber.`},
+  {c:'Sieger ist oft der KI gefolgt',f:x=>x.prof.l.includes('KI-gläubig'),s:x=>`${x.W} ist oft dem KI-Berater gefolgt und hat trotzdem gewonnen, weil andere teurere Fehler gemacht haben. Glück gehört im War Game dazu, eine Strategie ist das aber nicht.`},
+  {c:'Sieger hat ausgewogen gespielt',f:x=>true,s:x=>`${x.W} hat keine extreme Strategie gefahren, sondern ausgewogen entschieden. Workforce Management ist eben ein Zusammenspiel aus mehreren Kennzahlen, nicht die Optimierung einer einzigen.`}]},
+ {t:'KI',v:[
+  {c:'Mindestens die Hälfte folgte dem KI-Rat',f:x=>x.n&&x.k/x.n>=.5,s:x=>`Auffällig war, wie oft dem KI-Berater gefolgt wurde: ${x.k} von ${x.n} Entscheidungen. Dabei lag die KI mehrfach absichtlich falsch, zum Beispiel beim Netzwerker in Runde 2. Unser Learning: KI ist ein Werkzeug, die Verantwortung bleibt beim Menschen.`},
+  {c:'20 bis 50 % folgten dem KI-Rat',f:x=>x.n&&x.k/x.n>=.2,s:x=>`${x.k} von ${x.n} Entscheidungen entsprachen dem KI-Rat. Viele Teams haben die Empfehlung gelesen und dann selbst abgewogen. Genau so sollte KI eingesetzt werden: als Unterstützung, nicht als Entscheider.`},
+  {c:'Unter 20 % folgten dem KI-Rat',f:x=>true,s:x=>`Kaum ein Team ist dem KI-Berater gefolgt, nur ${x.k} von ${x.n} Entscheidungen. Das zeigt gesunde Skepsis. Spannend wäre die Frage, ob wir einer KI im echten Berufsalltag genauso kritisch begegnen würden.`}]},
+ {t:'Soziale Netzwerkanalyse',v:[
+  {c:'Mindestens die Hälfte der Teams verlor den Netzwerker',f:x=>x.nl>=Math.ceil(x.y/2),s:x=>`${x.nl} von ${x.y} Teams haben ihren Netzwerker verloren, oft weil seine Leistung nur „durchschnittlich“ wirkte. Genau diesen blinden Fleck zeigt die soziale Netzwerkanalyse: Der Wert einer Person liegt auch in ihren Verbindungen.`},
+  {c:'Einige Teams verloren den Netzwerker',f:x=>x.nl>0,s:x=>`${x.nl} ${x.nl===1?'Team hat seinen':'Teams haben ihren'} Netzwerker verloren und das an der Netzwerkstabilität deutlich gespürt. Die anderen haben im Netzwerk erkannt, wer die Fäden zusammenhält.`},
+  {c:'Kein Team verlor den Netzwerker',f:x=>true,s:x=>`Kein Team hat seinen Netzwerker verloren. Alle haben erkannt, wer im Netzwerk zentral ist, obwohl der Titel unscheinbar war. Das zeigt, wie viel eine einfache Netzwerkgrafik verraten kann.`}]},
+ {t:'Datenschutz',v:[
+  {c:'Im Schnitt mindestens ein Verstoß pro Team',f:x=>x.d>=x.y,s:x=>`Mit ${x.d} Datenschutzverstößen war die Versuchung groß, sich mit fremden Daten einen Vorteil zu verschaffen. Der Cyberangriff hat gezeigt, wie schnell sich das rächt.`},
+  {c:'Einzelne Verstöße',f:x=>x.d>0,s:x=>`Es gab ${x.d} ${x.d===1?'Datenschutzverstoß':'Datenschutzverstöße'}. Die meisten Teams haben widerstanden, obwohl ein „Ja“ kurzfristig Vorteile gebracht hätte.`},
+  {c:'Kein Verstoß',f:x=>true,s:x=>`Kein einziger Datenschutzverstoß: Alle Teams haben die Dilemmas erkannt. Datenschutz war hier kein Hindernis, sondern Teil guter Entscheidungen.`}]},
+ {t:'Daten und Statistik',v:[
+  {c:'Kaum Datenchecks (unter 15 %)',f:x=>!x.n||x.c/x.n<.15,s:x=>`Nur ${x.c} Mal wurden Daten geprüft. Dabei steckte in jeder Runde ein Fehler, etwa eine Umfrage mit nur 11 Antworten. Vielleicht das wichtigste Learning: Bevor man Daten interpretiert, muss man ihre Qualität prüfen.`},
+  {c:'Viele Datenchecks',f:x=>true,s:x=>`${x.c} Datenchecks zeigen, dass viele Teams gefragt haben, woher eine Zahl kommt, bevor sie gehandelt haben. Genau diese Frage schützt vor teuren Fehlentscheidungen.`}]},
+ {t:'HR Analytics',v:[
+  {c:'Mindestens 60 % passend begründet',f:x=>x.n&&x.o/x.n>=.6,s:x=>`${x.o} von ${x.n} Entscheidungen wurden mit einer passenden Kennzahl begründet. Die Teams haben Zahlen nicht nur angeschaut, sondern mit ihren Maßnahmen verknüpft.`},
+  {c:'Weniger als 60 % passend begründet',f:x=>true,s:x=>`Nur ${x.o} von ${x.n} Entscheidungen hatten eine passende Kennzahl als Begründung. Zahlen anzuschauen reicht nicht. Man muss sie mit der Entscheidung verbinden, das ist der Schritt von Descriptive zu Prescriptive Analytics.`}]},
+ {t:'Wettbewerb und Interdependenz',v:[
+  {c:'Es gab einen Verrat',f:x=>x.v>0,s:x=>`Es gab sogar einen Verrat unter Verbündeten. Das ist die Logik eines War Games: Wenn Talente knapp sind, wird aus Kooperation schnell Konkurrenz.`},
+  {c:'Viele Bieterkämpfe und Abwerbungen (mindestens 3)',f:x=>x.b+x.p>=3,s:x=>`Mit ${x.b} ${x.b===1?'Bieterkampf':'Bieterkämpfen'} und ${x.p} ${x.p===1?'Abwerbung':'Abwerbungen'} haben die Teams direkt gespürt, dass jede Entscheidung auch die anderen trifft.`},
+  {c:'Wenig direkter Wettbewerb',f:x=>true,s:x=>`Überraschend wenige Bieterkämpfe und Abwerbungen: Die Teams sind sich eher aus dem Weg gegangen. Auch das ist eine Strategie auf einem knappen Markt.`}]},
+ {t:'Schluss',v:[{c:'Immer',f:x=>true,s:x=>`Unser Fazit: Gute HR-Entscheidungen brauchen drei Dinge: geprüfte Daten, den Blick für Menschen und ihre Netzwerke und einen verantwortungsvollen Umgang mit KI und Datenschutz. Zum Schluss eine Frage an euch: Welche Entscheidung hättet ihr mit besseren Daten anders getroffen?`}]}
+];
+function speakV(){if(!S.obsOK)return lockV('Sprechzettel');const x=fx();
+ return `<div class="panel"><div class="snav"><h2 style="font-size:30px">Dein Sprechzettel</h2><button data-act="lockobs">Sperren</button></div><p class="muted">Automatisch passend zu diesem Spiel ausgewählt${S.phase==='final'||S.phase==='slide'?'':' (vorläufig, bis das Spiel vorbei ist)'}. Alle Varianten stehen unter „Regeln & Daten“.</p>${aiV(S.phase==='final'||S.phase==='slide')}
+ <div class="speak">${FZ.map(g=>{const v=g.v.find(y=>y.f(x));return `<div class="sp"><span class="chip n">${g.t}</span> <span class="muted" style="font-size:13px">${v.c}</span><p>${v.s(x)}</p></div>`}).join('')}</div></div>`}
+function fzAllV(){return FZ.map(g=>`<h3 style="margin-top:16px">${g.t}</h3>${g.v.map(v=>`<p><b>${v.c}:</b> ${v.s(Object.assign({},PH,{prof:{l:[]},mv:5}))}</p>`).join('')}`).join('')}
+
+function aiRound(r,dec,res){const RR=R[r];let s=`Runde ${r+1}: ${RR.t}\n`;
+ S.active.forEach(id=>{const d=dec[id];if(!d)return;const o=RR.o.find(x=>x.id===d.opt);
+  s+=`- ${F(id).name}: ${o?o.l+(r===0&&d.tal!=null?' an '+TAL[d.tal].n:'')+(r===3&&d.opt==='A'&&d.tgt?' gegen '+F(d.tgt).name:''):'keine Entscheidung'}${d.sub?'':' (noch nicht eingereicht)'}; Begründung: ${d.kpi?KSEL.find(x=>x[0]===d.kpi)[1]+(o&&o.k.includes(d.kpi)?' (passend)':' (passt nicht)'):'keine'}; angesehene KPIs: ${d.un.length?d.un.map(k=>KPIS.find(x=>x[0]===k)[1]).join(', '):'keine'}; Datenschutz-Dilemma: ${d.ds||'offen'}; KI-Rat ${d.ki?'gelesen':'nicht gelesen'}${o&&kiF(r,d)?', Entscheidung entspricht dem KI-Rat':''}; Spezialaktion: ${d.sp==='check'?'Datencheck':d.sp==='ally'?'Allianz an '+(d.ally?F(d.ally).name:'?'):'keine'}\n`});
+ if(res)s+=`Ereignisse: ${res}\n`;return s}
+function aiText(whole){const head='Du unterstützt mich bei der Live-Auswertung unseres Business War Games „The Talent War“ (Hochschulkurs HR- und Workforce-Analytics). Ich beobachte als Person 3 und muss gleich frei ein Fazit sprechen. Interpretiere die Daten kurz und kritisch: Was fällt auf? Welche Themen passen (HR Analytics, Datenqualität und Statistik, Business Intelligence, soziale Netzwerkanalyse, KI, Datenschutz)? Gib mir 3 Sätze, die ich frei vortragen kann. Erfinde keine Zahlen und sag, wenn die Daten für eine Aussage nicht reichen. Alle Unternehmen und Personen sind fiktiv.\n\n';
+ const rank='Aktueller Stand: '+ranking(whole).map((id,i)=>(i+1)+'. '+F(id).name+' '+fmt(score(id,whole))).join(', ')+'\n';
+ if(whole){const t=tot();return head+'Gesamtes Spiel\n'+rank+`Entscheidungen gesamt: ${t.n}, davon entsprachen dem KI-Rat: ${t.ki}, mit passender Kennzahl begründet: ${t.ok}, Datenchecks: ${t.ck}, Datenschutzverstöße: ${t.ds}. Bieterkämpfe: ${S.st.bid}, erfolgreiche Abwerbungen: ${S.st.poach}, Verrat: ${S.st.verrat}, verlorene Netzwerker: ${S.st.nwLost}.\nProfile: `+S.active.map(id=>F(id).name+' = '+prof(id).l.join(', ')).join('; ')+'\n\n'+S.log.map(({r,d})=>aiRound(r,d)).join('\n')}
+ let s=head+rank;if(S.log.length){const L=S.log[S.log.length-1];s+='\nLetzte ausgewertete '+aiRound(L.r,L.d,S.ev.map(e=>e[1]).join(' '))}
+ if(S.phase==='play')s+='\nLaufende '+aiRound(S.round,S.dec);return s}
+function aiV(whole){return `<div class="box"><h4>Mit KI auswerten</h4><p class="muted" style="margin:0 0 8px;font-size:14px">Kopiert die Daten als fertige Anfrage. In Claude oder ChatGPT einfügen und die Antwort mit deiner eigenen Deutung vergleichen.</p><div class="rowbtn" style="margin-top:0"><button class="pri" data-act="aicopy" data-v="${whole?1:0}">Für KI kopieren</button>${S.aiMsg?`<span class="muted">${S.aiMsg}</span>`:''}</div>${S.aiShow?`<textarea id="aitxt" readonly rows="8" style="width:100%;margin-top:8px;font:14px/1.4 Inter,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:8px">${aiText(whole).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>`:''}</div>`}
+
+const FBCFG={apiKey:"AIzaSyC8hX5oDnV1ohmuNMHCyuk8YDEss5uL4yc",authDomain:"hr-wf-39b08.firebaseapp.com",projectId:"hr-wf-39b08",storageBucket:"hr-wf-39b08.firebasestorage.app",messagingSenderId:"91028092357",appId:"1:91028092357:web:a3bfa47cfedf65489547ac"};
+const DBURL_DEFAULT='https://hr-wf-39b08-default-rtdb.europe-west1.firebasedatabase.app';
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const CODES={lead:'LEITUNG',obs:'2201',team:{aero:'ORB-47',medi:'LIN-23',cyber:'FOR-81',green:'NOR-56',game:'PIX-39'}};
+const PUBK=['phase','round','active','min','firms','hist','ev','last','news','alli','roles','prefs','slide','log','st','before','seen'];
+let ROLE=null,ME=null,GID=null,NET=null,lastPub='',J={msg:'',busy:false},prevPh='',prevLeft=-1,prevUp=false;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const dbUrl=()=>ls.get('tw-dburl')||DBURL_DEFAULT;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
+async function netFirebase(gid){
+ await loadScript(FBV+'firebase-app-compat.js');await loadScript(FBV+'firebase-database-compat.js');
+ const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(Object.assign({},FBCFG,{databaseURL:dbUrl()}));
+ const db=fb.database(),base=db.ref('games/'+gid);
+ await new Promise((res,rej)=>{const c=db.ref('.info/connected');const to=setTimeout(()=>rej(new Error('timeout')),9000);c.on('value',s=>{if(s.val()===true){clearTimeout(to);res()}})});
+ const once=p=>base.child(p).once('value').then(s=>s.val());
+ return{kind:'firebase',
+  pub:v=>base.child('pub').set(v),clock:v=>base.child('clock').set(v),dec:(id,v)=>base.child('dec/'+id).set(JSON.stringify(v)),
+  onPub:f=>base.child('pub').on('value',s=>{const v=s.val();if(v)f(JSON.parse(v))}),
+  onClock:f=>base.child('clock').on('value',s=>{const v=s.val();if(v)f(v)}),
+  onDec:f=>base.child('dec').on('child_changed',s=>f(s.key,JSON.parse(s.val()))),
+  onDecAdd:f=>base.child('dec').on('child_added',s=>f(s.key,JSON.parse(s.val()))),
+  onDecOne:(id,f)=>base.child('dec/'+id).on('value',s=>{const v=s.val();if(v)f(JSON.parse(v))}),
+  getPub:()=>once('pub').then(v=>v?JSON.parse(v):null),getClock:()=>once('clock'),
+  getDecs:()=>once('dec').then(v=>{const o={};for(const k in v||{})o[k]=JSON.parse(v[k]);return o}),hello:()=>{}}}
+function netLocal(gid){const ch=new BroadcastChannel('tw-'+gid),L={pub:[],clock:[],dec:[],one:{}},last={pub:null,clock:null,dec:{}};
+ ch.onmessage=e=>{const m=e.data;if(m.t==='pub'){last.pub=m.v;L.pub.forEach(f=>f(JSON.parse(m.v)))}else if(m.t==='clock'){last.clock=m.v;L.clock.forEach(f=>f(m.v))}else if(m.t==='dec'){last.dec[m.id]=m.v;L.dec.forEach(f=>f(m.id,JSON.parse(m.v)));(L.one[m.id]||[]).forEach(f=>f(JSON.parse(m.v)))}else if(m.t==='hello'&&ROLE==='lead'){if(last.pub)ch.postMessage({t:'pub',v:last.pub});if(last.clock)ch.postMessage({t:'clock',v:last.clock});for(const id in last.dec)ch.postMessage({t:'dec',id,v:last.dec[id]})}};
+ return{kind:'local',pub:v=>{last.pub=v;ch.postMessage({t:'pub',v})},clock:v=>{last.clock=v;ch.postMessage({t:'clock',v})},dec:(id,v)=>{const s=JSON.stringify(v);last.dec[id]=s;ch.postMessage({t:'dec',id,v:s})},
+  onPub:f=>L.pub.push(f),onClock:f=>L.clock.push(f),onDec:f=>L.dec.push(f),onDecAdd:f=>{},onDecOne:(id,f)=>(L.one[id]=L.one[id]||[]).push(f),
+  getPub:()=>Promise.resolve(null),getClock:()=>Promise.resolve(null),getDecs:()=>Promise.resolve({}),hello:()=>ch.postMessage({t:'hello'})}}
+async function connect(gid){try{return await netFirebase(gid)}catch(e){if(typeof BroadcastChannel==='undefined')throw e;J.note='Firebase nicht erreichbar, Testmodus: nur Browser-Tabs auf diesem Gerät.';return netLocal(gid)}}
+function share(){if(ROLE!=='lead'||!NET)return;const o={};PUBK.forEach(k=>o[k]=S[k]);const s=JSON.stringify(o);if(s!==lastPub){lastPub=s;NET.pub(s)}}
+function shareDecs(){if(ROLE==='lead'&&NET)S.active.forEach(id=>S.dec[id]&&NET.dec(id,S.dec[id]))}
+function sendClock(){if(ROLE==='lead'&&NET)NET.clock({left:S.left,run:!!S.run,up:!!S.up})}
+function onClockIn(c){S.left=c.left;S.run=c.run;const t=document.getElementById('timer');if(t&&!c.up){t.textContent=Math.floor(c.left/60)+':'+String(c.left%60).padStart(2,'0');t.classList.toggle('low',c.left<=30)}
+ if(S.phase==='play'&&c.left<=20&&c.left>0&&c.left!==prevLeft&&!c.up){SFX.cd(c.left);cdShow(c.left)}if(c.left>20)cdHide();
+ if(c.up&&!prevUp&&S.phase==='play'){S.up=true;SFX.end();render();cdEnd()}else if(!c.up&&prevUp){S.up=false;render()}prevLeft=c.left;prevUp=c.up}
+function onPubIn(o){const ph=o.phase+'/'+o.round+'/'+o.slide;Object.assign(S,o);S.dec=S.dec||{};
+ if(ph!==prevPh){if(o.phase==='news')(R[o.round].crisis?siren:SFX.jingle)();if(o.phase==='play'){SFX.start();S.up=false;prevUp=false}if(o.phase==='results'){SFX.results();cdHide()}if(o.phase==='final'&&!prevPh.startsWith('final'))SFX.win();prevPh=ph;window.scrollTo(0,0)}render()}
+function rnd4(){return String(1000+Math.floor(Math.random()*9000))}
+async function joinLead(newGame){const code=(document.getElementById('jcode')||{}).value?.trim().toUpperCase();const g=(document.getElementById('jgid')||{}).value?.trim();
+ if(code!==CODES.lead){J.msg='Falscher Spielleitungs-Code.';SFX.err();render();return}
+ const gid=newGame?rnd4():g;if(!gid){J.msg='Spielnummer eingeben.';render();return}
+ J.busy=true;J.msg='Verbinde …';render();try{NET=await connect(gid)}catch(e){J.busy=false;J.msg='Keine Verbindung möglich.';render();return}
+ GID=gid;ROLE='lead';J.busy=false;
+ if(!newGame){const p=await NET.getPub();if(!p){ROLE=null;J.msg='Spiel '+gid+' nicht gefunden.';render();return}Object.assign(S,p);S.dec=await NET.getDecs();const c=await NET.getClock();if(c){S.left=c.left;S.run=c.run;S.up=c.up}}
+ else{S=Object.assign(fresh(),{sound:S.sound,seen:{}})}
+ S.seen=S.seen||{};S.tab='admin';
+ NET.onDecAdd((id,d)=>leadDec(id,d));NET.onDec((id,d)=>leadDec(id,d));
+ SFX.unlock();render();sendClock()}
+function leadDec(id,d){S.seen=S.seen||{};if(!S.active.includes(id))return;if(!S.seen[id]){S.seen[id]=true}if(S.phase==='play'&&!S.up&&d&&d.r===S.round&&S.dec[id]&&S.dec[id].r===S.round)S.dec[id]=d;render()}
+async function joinPlayer(){const code=(document.getElementById('jcode')||{}).value?.trim().toUpperCase();const gid=(document.getElementById('jgid')||{}).value?.trim();
+ if(code===CODES.lead)return joinLead(false);
+ const tid=Object.keys(CODES.team).find(k=>CODES.team[k]===code);const isObs=code===CODES.obs;
+ if(!gid){J.msg='Spielnummer eingeben.';SFX.err();render();return}if(!tid&&!isObs){J.msg='Diesen Code gibt es nicht.';SFX.err();render();return}
+ J.busy=true;J.msg='Verbinde …';render();try{NET=await connect(gid)}catch(e){J.busy=false;J.msg='Keine Verbindung möglich.';render();return}
+ GID=gid;J.busy=false;S=Object.assign(fresh(),{sound:S.sound,phase:'wait',dec:{}});
+ if(tid){ROLE='team';ME=tid;S.tab=tid;NET.onDecOne(tid,d=>{S.dec[tid]=d;render()});NET.dec(tid,{joined:true,r:-1})}
+ else{ROLE='obs';S.obsOK=true;S.tab='obs';NET.onDec((id,d)=>{S.dec[id]=d;if(S.phase==='play')render()});NET.onDecAdd((id,d)=>{S.dec[id]=d})}
+ NET.onPub(onPubIn);NET.onClock(onClockIn);NET.hello();
+ const p=await NET.getPub();if(p)onPubIn(p);const c=await NET.getClock();if(c)onClockIn(c);if(tid){const ds=await NET.getDecs();if(ds[tid])S.dec[tid]=ds[tid]}SFX.unlock();render()}
+function joinV(){return `<main><div class="hero"><div><h1>THE <b>TALENT</b> WAR</h1><p class="lead">Wer bist du? Alle öffnen denselben Link und geben die Spielnummer vom Beamer und den Code von ihrer Karte ein.</p>
+ <div class="panel"><h3 style="margin-top:0">Mitspielen</h3><div class="jgrid"><label>Spielnummer<input id="jgid" inputmode="numeric" autocomplete="off" placeholder="z. B. 4817"></label><label>Code von eurer Karte<input id="jcode" autocomplete="off" placeholder="z. B. ORB-47"></label></div><div class="rowbtn"><button class="pri" data-act="jplay"${J.busy?' disabled':''}>Beitreten</button></div>${J.msg?`<p class="err">${J.msg}</p>`:''}</div></div>
+ <div class="fpick"><div class="panel"><h3 style="margin-top:0">Spielleitung (Beamer)</h3><p class="muted" style="margin:0 0 8px">Startet ein neues Spiel mit eigener Spielnummer. Zum Fortsetzen oben Spielnummer und Spielleitungs-Code eingeben.</p><div class="rowbtn"><button class="pri" data-act="jlead"${J.busy?' disabled':''}>Neues Spiel leiten</button></div><p class="muted" style="font-size:14px">Der Code oben im Feld „Code“ muss der Spielleitungs-Code sein.</p></div>
+ <div class="panel"><h3 style="margin-top:0">Alles auf einem Gerät</h3><p class="muted" style="margin:0 0 8px">Ohne Internet, alle Teams an diesem Gerät. Gut zum Üben.</p><button data-act="jsolo">Auf diesem Gerät spielen</button></div>
+ <details class="panel"><summary>Datenbank-Adresse (nur bei Problemen)</summary><p class="muted" style="font-size:14px">Steht in Firebase unter Realtime Database oben.</p><input id="jurl" style="width:100%" value="${dbUrl()}"><div class="rowbtn"><button data-act="jurl">Speichern</button></div></details></div></div></main>`}
+function waitV(){const Fd=F(ME);return `<div class="panel" style="--c:${Fd.c}"><div class="fhead"><h2>Ihr seid ${Fd.name}</h2><span class="muted">${Fd.br} · Spiel ${GID}</span></div><p class="task">Schaut auf den Beamer. Sobald die Runde startet, erscheint hier euer Dashboard.</p><div class="ki"><b>Ausgangssituation</b><p style="margin:6px 0 10px">${Fd.sit}</p><b>Eure Ziele</b><ul style="margin:6px 0 0;padding-left:20px"><li><b>Geheime Mission (+5 Punkte):</b> ${MISSIONS[Fd.mission]}</li>${Fd.goals.map(g=>`<li>${g}</li>`).join('')}</ul></div></div>`}
+const noBtn=(s,re,t)=>s.replace(re,t||'');
+function teamMain(){const p=S.phase;if(p==='play'){const d=S.dec[ME];if(!d||d.r!==S.round)return '<div class="panel"><p>Runde wird geladen …</p></div>';return firmV(ME)}
+ if(p==='news')return noBtn(newsV(),/<button class="pri" data-act="begin">[\s\S]*?<\/button>/,'<p class="muted">Gleich geht es los …</p>');
+ if(p==='results')return noBtn(resultsV(),/<div class="rowbtn"><button class="pri" data-act="next">[\s\S]*?<\/button><\/div>/);
+ if(p==='final'||(p==='slide'&&['theory','fazit'].includes(S.slide)))return `<div class="winner" style="--c:${F(ranking(true)[0]).c};--wc:${txt(F(ranking(true)[0]).c)}"><h2>${F(ranking(true)[0]).name} gewinnt den Talent War</h2></div><div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Endstand</h3>${rankV(true)}</div>`;
+ return waitV()}
+function obsMain(){const p=S.phase;if(S.speak||p==='final'||p==='slide'&&S.log.length)return speakV();if(p==='play')return obsV();if(p==='results')return noBtn(resultsV(),/<div class="rowbtn"><button class="pri" data-act="next">[\s\S]*?<\/button><\/div>/)+`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Muster bisher</h3>${patV()}</div>`;
+ return `<div class="panel"><h2 style="font-size:28px">Beobachtung bereit</h2><p class="task">Spiel ${GID}. Sobald eine Runde läuft, siehst du hier live alle Entscheidungen mit Deutung.</p></div>`}
+
+function render(){if(!ROLE){app.innerHTML='<header class="top"><div class="logo">THE <b>TALENT</b> WAR</div></header>'+joinV();return}
+ if(ROLE==='team'){app.innerHTML=header()+'<main>'+teamMain()+'</main>';return}
+ if(ROLE==='obs'){app.innerHTML=header()+'<main>'+(S.rules?rulesV():obsMain())+'</main>';return}
+ let b='';if(S.speak)b=speakV();else if(S.rules)b=rulesV();else if(S.phase==='slide')b=slideV();else if(S.phase==='start')b=startV();else if(S.phase==='intro')b=introV();else if(S.phase==='news')b=newsV();else if(S.phase==='play')b=ROLE==='lead'?adminV():tabs()+(S.tab==='admin'?adminV():S.tab==='obs'?(S.obsOK?obsV():lockV()):firmV(S.tab));else if(S.phase==='results')b=resultsV();else b=finalV();app.innerHTML=header()+'<main>'+b+'</main>';share()}
+
+const TEAMACTS=['opt','tal','tgt','ds','sp','ally','kpi','unlock','ki','mis','brief','submit','edit','sound'],OBSACTS=['speak','rules','sound','aicopy','pin'];
+function act(a,v,el){if(a==='jplay'){joinPlayer();return}if(a==='jlead'){joinLead(true);return}if(a==='jsolo'){ROLE='solo';render();return}if(a==='jurl'){const x=document.getElementById('jurl');if(x&&x.value.trim())ls.set('tw-dburl',x.value.trim());J.msg='Adresse gespeichert.';render();return}
+ if(ROLE==='team'&&!TEAMACTS.includes(a))return;if(ROLE==='obs'&&!OBSACTS.includes(a))return;if(ROLE==='team')S.tab=ME;if(ROLE==='team'&&(S.phase!=='play'||!S.dec[ME]||S.dec[ME].r!==S.round)&&a!=='sound')return;
+ if(a==='mkt'){S.mkt=!S.mkt;render();return}
+ const id=S.tab,d=S.dec[id]||{};
+ switch(a){
+ case'start':startGame();return;
+ case'go':go(v);return;
+ case'pin':{const x=document.getElementById('pin');if(x&&x.value.trim()===CODE){S.obsOK=true;S.pinErr=false;SFX.unlock()}else{S.pinErr=true;SFX.err()}break}
+ case'lockobs':S.obsOK=false;break;
+ case'aicopy':{const txt=aiText(v==='1');S.aiShow=true;S.aiMsg='Text steht unten, falls das Kopieren nicht klappt.';try{navigator.clipboard.writeText(txt).then(()=>{S.aiMsg='Kopiert. Jetzt in die KI einfügen.';render()}).catch(()=>{})}catch(e){}break}
+ case'begin':begin();return;
+ case'intro':startRound();return;
+ case'brief':d.brief=!d.brief;break;
+ case'tab':S.tab=v;S.aiShow=false;S.aiMsg='';if(v!=='obs'&&v!=='admin')S.obsOK=false;S.pinErr=false;window.scrollTo(0,0);break;
+ case'opt':d.opt=v;if(v!=='A')d.tgt=null;break;
+ case'tal':d.tal=+v;break;
+ case'tgt':d.tgt=el.value||null;break;
+ case'ds':if(d.ds==='ja'&&S.round<2)break;d.ds=v;break;
+ case'sp':d.sp=el.value;if(d.sp!=='ally')d.ally=null;break;
+ case'ally':d.ally=el.value||null;break;
+ case'kpi':d.kpi=el.value||null;break;
+ case'unlock':if(S.round!==4&&d.un.length<3&&!d.un.includes(v)){d.un.push(v);SFX.unlock()}break;
+ case'ki':d.ki=!d.ki;break;
+ case'mis':d.mis=!d.mis;break;
+ case'submit':{if(S.up)break;const m=missing(d);d.msg=m.length?'Es fehlt noch: '+m.join(', ')+'.':'';if(!m.length){d.sub=true;SFX.submit()}else SFX.err();break}
+ case'edit':if(!S.up)d.sub=false;break;
+ case'resolve':S.obsOK=false;resolve();return;
+ case'next':next();return;
+ case'speak':S.speak=!S.speak;S.rules=false;if(!S.speak&&S.tab!=='obs')S.obsOK=false;S.pinErr=false;window.scrollTo(0,0);break;
+ case'rules':S.rules=!S.rules;S.speak=false;if(!S.rules&&S.tab!=='obs')S.obsOK=false;S.pinErr=false;window.scrollTo(0,0);break;
+ case'sound':S.sound=!S.sound;break;
+ case'restart':S.conf=true;break;
+ case'restart2':{const keep=S.sound;S=fresh();S.sound=keep;break}
+ case'timer':if(v==='run')S.run=!S.run;if(v==='plus'){S.left+=60;if(S.left>20)cdHide()}sendClock();break;
+ }
+ if(ROLE==='team'&&NET&&S.dec[ME])NET.dec(ME,S.dec[ME]);
+ render();
+}
+app.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='SELECT'||t.disabled)return;if(!['unlock','submit','pin','begin','resolve','next','start'].includes(t.dataset.act))SFX.click();act(t.dataset.act,t.dataset.v,t)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin'){act('pin');return}if(e.key==='Enter'&&(e.target.id==='jcode'||e.target.id==='jgid')){joinPlayer();return}if(ROLE!=='solo'&&ROLE!=='lead')return;if(/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)||S.rules)return;const seq=S.phase==='slide'?S.slide:S.phase;const M={title:[null,'about'],about:['title','start'],start:['about',null],final:[null,'theory'],theory:['final','fazit'],fazit:['theory',null]}[seq];if(!M)return;if(e.key==='ArrowRight'&&M[1]){go(M[1])}else if(e.key==='ArrowLeft'&&M[0]){go(M[0])}});
+app.addEventListener('change',e=>{const t=e.target.closest('select[data-act]');if(t)act(t.dataset.act,null,t)});
+setInterval(()=>{if(ROLE==='team'||ROLE==='obs'||!ROLE)return;if(S.phase!=='play'||!S.run||S.left<=0)return;S.left--;sendClock();const t=document.getElementById('timer');if(t){t.textContent=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0');t.classList.toggle('low',S.left<=30)}if(S.left<=20&&S.left>0){SFX.cd(S.left);cdShow(S.left)}if(S.left===0){timeUp();SFX.end();render();cdEnd()}},1000);
+
+function boot(saved){S=saved&&saved.phase?Object.assign(fresh(),saved):fresh();render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
